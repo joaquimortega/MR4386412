@@ -15,9 +15,9 @@ public import IdempotentHardy.Extension
 
 In Lemma 2.5 the explicit neighbourhoods of the paper are replaced by a compactness argument.
 
-NOTEBOOK: the paper takes an affinely independent set of points of `Γ` that generates `Λ(Γ)`
-(2.10); such a set need not exist (`not_affineIndependent_generates`). The points `γ_j` of the
-representation (1.1) of `l` are used here, and no independence is needed: the inequality
+The paper takes an affinely independent set of points of `Γ` that generates `Λ(Γ)` (2.10); such a
+set need not exist (`not_affineIndependent_generates`, see item 1 of NOTEBOOK.md). The points `γ_j`
+of the representation (1.1) of `l` are used here, and no independence is needed: the inequality
 `‖g₁‖_∞ ≤ ‖F - ε z^m‖_∞` suffices.
 -/
 
@@ -27,6 +27,38 @@ open scoped ENNReal ComplexConjugate
 public noncomputable section
 
 namespace IdempotentHardy
+
+/-- On `𝕋^d`, `d ≥ 1`, the function `|d + ∑ z_j|` takes the value `2d` only at `z = 1`. -/
+private theorem eq_one_of_norm_add_sum_eq {d : ℕ} (hd : 0 < d) (z : Fin d → Circle)
+    (hz : ‖(d : ℂ) + ∑ j, (z j : ℂ)‖ = 2 * d) : z = 1 := by
+  have h1 : Complex.normSq ((d : ℂ) + ∑ j, (z j : ℂ)) = (2 * d) ^ 2 := by
+    rw [Complex.normSq_eq_norm_sq, hz]
+  have h2 : Complex.normSq (∑ j, (z j : ℂ)) ≤ (d : ℝ) ^ 2 := by
+    rw [Complex.normSq_eq_norm_sq]
+    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sum_le _ _).trans (by simp)) 2
+  have h3 : (d : ℝ) ≤ (∑ j, (z j : ℂ)).re := by
+    rw [Complex.normSq_add, Complex.normSq_natCast] at h1
+    simp only [Complex.mul_re, Complex.natCast_re, Complex.conj_re, Complex.natCast_im,
+      zero_mul, sub_zero] at h1
+    have : (d : ℝ) * d ≤ d * (∑ j, (z j : ℂ)).re := by nlinarith
+    exact le_of_mul_le_mul_left this (by positivity)
+  have hre : ∀ j, (z j : ℂ).re ≤ 1 := fun j ↦
+    (Complex.re_le_norm _).trans (Circle.norm_coe _).le
+  have h4 : ∑ j, (1 - (z j : ℂ).re) = 0 := by
+    refine le_antisymm ?_ (Finset.sum_nonneg fun j _ ↦ sub_nonneg.2 (hre j))
+    rw [Finset.sum_sub_distrib, ← Complex.re_sum]
+    simpa using h3
+  funext j
+  have h5 := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sub_nonneg.2 (hre j)).1 h4 j
+    (Finset.mem_univ j)
+  have h6 : (z j : ℂ).re = ‖(z j : ℂ)‖ := by
+    rw [Circle.norm_coe]
+    linarith
+  have h7 := Complex.re_eq_norm.1 h6
+  refine Circle.ext ?_
+  rw [Pi.one_apply, Circle.coe_one]
+  refine Complex.ext (by rw [Complex.one_re]; linarith) ?_
+  exact (Complex.nonneg_iff.1 h7).2.symm
 
 /-- Lemma 2.5 with a pointwise bound. -/
 private theorem exists_bound_lt {d : ℕ} (hd : 0 < d) (α : Fin d →₀ ℤ) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
@@ -43,34 +75,7 @@ private theorem exists_bound_lt {d : ℕ} (hd : 0 < d) (α : Fin d →₀ ℤ) :
     linarith [hsum z]
   have hF1 : F 1 = 2 * d := by
     simp [F, two_mul]
-  have heq : ∀ z, ‖F z‖ = 2 * d → z = 1 := fun z hz ↦ by
-    have h1 : Complex.normSq (F z) = (2 * d) ^ 2 := by rw [Complex.normSq_eq_norm_sq, hz]
-    have h2 : Complex.normSq (∑ j, (z j : ℂ)) ≤ (d : ℝ) ^ 2 := by
-      rw [Complex.normSq_eq_norm_sq]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hsum z) 2
-    have h3 : (d : ℝ) ≤ (∑ j, (z j : ℂ)).re := by
-      rw [Complex.normSq_add, Complex.normSq_natCast] at h1
-      simp only [Complex.mul_re, Complex.natCast_re, Complex.conj_re, Complex.natCast_im,
-        zero_mul, sub_zero] at h1
-      have : (d : ℝ) * d ≤ d * (∑ j, (z j : ℂ)).re := by nlinarith
-      exact le_of_mul_le_mul_left this (by positivity)
-    have hre : ∀ j, (z j : ℂ).re ≤ 1 := fun j ↦
-      (Complex.re_le_norm _).trans (Circle.norm_coe _).le
-    have h4 : ∑ j, (1 - (z j : ℂ).re) = 0 := by
-      refine le_antisymm ?_ (Finset.sum_nonneg fun j _ ↦ sub_nonneg.2 (hre j))
-      rw [Finset.sum_sub_distrib, ← Complex.re_sum]
-      simpa using h3
-    funext j
-    have h5 := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sub_nonneg.2 (hre j)).1 h4 j
-      (Finset.mem_univ j)
-    have h6 : (z j : ℂ).re = ‖(z j : ℂ)‖ := by
-      rw [Circle.norm_coe]
-      linarith
-    have h7 := Complex.re_eq_norm.1 h6
-    refine Circle.ext ?_
-    rw [Pi.one_apply, Circle.coe_one]
-    refine Complex.ext (by rw [Complex.one_re]; linarith) ?_
-    exact (Complex.nonneg_iff.1 h7).2.symm
+  have heq : ∀ z, ‖F z‖ = 2 * d → z = 1 := fun z hz ↦ eq_one_of_norm_add_sum_eq hd z hz
   set U : Set (Fin d → Circle) := {z | 1 / 2 < (F z * conj (mono α z)).re}
   have hU : IsOpen U := isOpen_lt continuous_const (Complex.continuous_re.comp
     (hFc.mul (Complex.continuous_conj.comp (continuous_mono α))))
@@ -159,20 +164,11 @@ private theorem false_of_isContractiveHp_top {ι : Type*} [Countable ι] {Γ : S
     by_contra hxc
     have h1 : l ≠ x := fun h ↦ hxc (h ▸ hlc)
     exact Finsupp.mem_support_iff.1 hx (by simp [c, h1, hc'Γ x fun h ↦ hxc (hΓ h)])
-  have hw : ∀ (z : ι → Circle) (j : Fin n), (monoMap a z j : ℂ) = mono (a j) z := fun z j ↦ by
-    have h := mono_monoMap a (Finsupp.single j 1) z
-    rwa [mono_single, zpow_one, Finsupp.sum_single_index (zero_smul ℤ (a j)), one_smul] at h
   have hmono : ∀ j z, mono (g j) z = mono γ z * mono (a j) z := fun j z ↦ by
     rw [← mono_add, add_sub_cancel]
   have hc' : ∀ z, trigPoly c' z = mono γ z * ((n : ℂ) + ∑ j, (monoMap a z j : ℂ)) := fun z ↦ by
-    have hs : ∀ s : Finset (Fin n), trigPoly (∑ j ∈ s, Finsupp.single (g j) (1 : ℂ)) z =
-        ∑ j ∈ s, mono (g j) z := fun s ↦ by
-      induction s using Finset.induction_on with
-      | empty => simp [trigPoly]
-      | insert j s hj ih =>
-        rw [Finset.sum_insert hj, Finset.sum_insert hj, trigPoly_add, trigPoly_single, one_mul, ih]
-    simp only [c', trigPoly_add, trigPoly_single, hs, hmono, hw, mul_add, Finset.mul_sum,
-      mul_comm (n : ℂ)]
+    simp only [c', trigPoly_add, trigPoly_single, trigPoly_sum, one_mul, hmono, coe_monoMap,
+      mul_add, Finset.mul_sum, mul_comm (n : ℂ)]
   have hc : ∀ z, trigPoly c z = mono γ z *
       ((n : ℂ) + ∑ j, (monoMap a z j : ℂ) - ε * mono M (monoMap a z)) := fun z ↦ by
     have h1 : trigPoly c z + trigPoly (Finsupp.single l (ε : ℂ)) z = trigPoly c' z := by

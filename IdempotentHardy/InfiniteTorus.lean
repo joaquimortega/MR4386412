@@ -81,18 +81,6 @@ private theorem trigPoly_eq_linearCombination {ι : Type*} (c : (ι →₀ ℤ) 
     (z : ι → Circle) : trigPoly c z = Finsupp.linearCombination ℂ (fun α ↦ mono α z) c :=
   rfl
 
-/-- The coefficients of `multiplier w c` are those of `c` multiplied by `w`. -/
-theorem multiplier_apply {ι : Type*} (w : (ι →₀ ℤ) → ℂ) (c : (ι →₀ ℤ) →₀ ℂ) (α : ι →₀ ℤ) :
-    multiplier w c α = w α * c α := by
-  induction c using Finsupp.induction_linear with
-  | zero => simp
-  | add f g hf hg => simp only [map_add, Finsupp.add_apply, mul_add, hf, hg]
-  | single β a =>
-    classical
-    simp only [multiplier, Finsupp.lsum_single, LinearMap.smul_apply, Finsupp.lsingle_apply,
-      Finsupp.smul_single, smul_eq_mul, Finsupp.single_apply]
-    split_ifs with h <;> simp [h]
-
 /-! ### Products over blocks of variables -/
 
 /-- The variables of `𝕋^∞` in the `j`-th block of `r` variables. -/

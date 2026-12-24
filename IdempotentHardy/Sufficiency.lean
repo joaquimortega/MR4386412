@@ -31,6 +31,7 @@ variable {ι : Type*} {p : ℝ≥0∞}
     have h := mono_apply_mul α z z⁻¹
     rwa [mul_inv_cancel, mono_apply_one, hz α hα, one_mul, eq_comm] at h
 
+/-- The annihilator of a subgroup is closed. -/
 theorem isClosed_annihilator (H : AddSubgroup (ι →₀ ℤ)) :
     IsClosed (annihilator H : Set (ι → Circle)) := by
   have h : (annihilator H : Set (ι → Circle)) = ⋂ α ∈ H, {z | mono α z = 1} := by
@@ -48,6 +49,7 @@ private def ratCircle : AddCircle (1 : ℚ) →+ AddCircle (1 : ℝ) :=
     rw [AddSubgroup.zmultiples_le, AddSubgroup.mem_comap]
     exact ⟨1, by simp⟩)
 
+/-- The map `ℚ/ℤ → ℝ/ℤ` is injective. -/
 private theorem ratCircle_injective : Function.Injective ratCircle := by
   rw [injective_iff_map_eq_zero]
   intro x hx
@@ -185,15 +187,10 @@ private theorem coeff_translate (w : ι → Circle) (f : (ι → Circle) → ℂ
   rw [h, ← mul_assoc, Complex.mul_conj', norm_mono]
   simp
 
+/-- A translate of an integrable function on the torus is integrable. -/
 private theorem integrable_translate (w : ι → Circle) {f : (ι → Circle) → ℂ}
     (hf : Integrable f (haarT ι)) : Integrable (fun z ↦ f (w * z)) (haarT ι) :=
   (measurePreserving_mul_left (haarT ι) w).integrable_comp_of_integrable hf
-
-private theorem integrable_mul_conj_mono {f : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι))
-    (α : ι →₀ ℤ) : Integrable (fun z ↦ f z * conj (mono α z)) (haarT ι) :=
-  hf.mul_bdd (c := 1)
-    (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
-    (.of_forall fun z ↦ by simp [norm_mono])
 
 /-- The orthogonality of the characters of `ℤ/kℤ`. -/
 private theorem sum_exp_zpow {k : ℕ} (hk : 0 < k) (n : ℤ) :
@@ -253,28 +250,6 @@ theorem example_2_1 {f : (Fin 1 → Circle) → ℂ} (hf : Integrable f (haarT (
       inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hk.ne'), one_mul]
   · rw [ite_eq_right hd, Set.indicator_of_notMem (mt hiff.mp hd), zero_mul, mul_zero]
 
-/-- The integral of `w^n` over the circle. -/
-private theorem integral_zpow_circle (n : ℤ) :
-    ∫ w : Circle, (w : ℂ) ^ n
-      ∂Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle) =
-      if n = 0 then 1 else 0 := by
-  have : IsProbabilityMeasure
-      (Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle)) :=
-    ⟨Measure.haarMeasure_self⟩
-  split_ifs with hn
-  · simp [hn]
-  · have h := integral_mul_left_eq_self
-      (μ := Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle))
-      (fun w : Circle ↦ (w : ℂ) ^ n) (Circle.exp (Real.pi / n))
-    simp only [Circle.coe_mul, mul_zpow, integral_const_mul] at h
-    have h1 : (Circle.exp (Real.pi / n) : ℂ) ^ n = -1 := by
-      rw [Circle.coe_exp, ← Complex.exp_intCast_mul, ← Complex.exp_pi_mul_I]
-      congr 1
-      have : (n : ℂ) ≠ 0 := Int.cast_ne_zero.mpr hn
-      push_cast
-      field_simp
-    exact (mul_left_eq_self₀.mp h).resolve_left (by rw [h1]; norm_num)
-
 /-- Translating by a random diagonal point preserves the Haar measure. -/
 private theorem measurePreserving_diagonal_mul (μ : Measure Circle) [IsProbabilityMeasure μ] :
     MeasurePreserving (fun x : Circle × (ι → Circle) ↦ (fun _ ↦ x.1) * x.2)
@@ -328,7 +303,7 @@ theorem example_2_2 {ι : Type*} [Fintype ι] {f : (ι → Circle) → ℂ}
     simp only [F, this]
     ring
   rw [h1, ← integral_integral_swap hF]
-  simp only [hw, integral_mul_const, μ, integral_zpow_circle, sub_eq_zero]
+  simp only [hw, integral_mul_const, μ, integral_coe_zpow_haarMeasure, sub_eq_zero]
   by_cases hα : ∑ i, α i = m
   · rw [ite_eq_left hα, one_mul,
       Set.indicator_of_mem (show α ∈ {α : ι →₀ ℤ | ∑ i, α i = m} from hα)]

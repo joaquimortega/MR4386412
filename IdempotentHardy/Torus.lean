@@ -107,6 +107,41 @@ theorem continuous_monoMap (a : κ → ι →₀ ℤ) : Continuous (monoMap a) :
   unfold monoMap Finsupp.prod
   exact continuous_finsetProd _ fun i _ ↦ (continuous_apply i).zpow _
 
+/-- The monomial of a sum of frequencies. -/
+theorem mono_sum {κ : Type*} (s : Finset κ) (a : κ → ι →₀ ℤ) (z : ι → Circle) :
+    mono (∑ k ∈ s, a k) z = ∏ k ∈ s, mono (a k) z := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [mono_zero]
+  | insert k s hk ih => rw [Finset.sum_insert hk, Finset.prod_insert hk, mono_add, ih]
+
+/-- The components of `monoMap` are monomials. -/
+theorem coe_monoMap (a : κ → ι →₀ ℤ) (z : ι → Circle) (k : κ) :
+    (monoMap a z k : ℂ) = mono (a k) z :=
+  (mono_eq_coe (a k) z).symm
+
+/-- A monomial at a point of one of the coordinate circles. -/
+theorem mono_mulSingle [DecidableEq ι] (α : ι →₀ ℤ) (i : ι) (w : Circle) :
+    mono α (Pi.mulSingle i w) = (w : ℂ) ^ α i := by
+  rw [mono, Finsupp.prod, Finset.prod_eq_single i]
+  · rw [Pi.mulSingle_eq_same]
+  · intro j _ hj
+    rw [Pi.mulSingle_eq_of_ne hj, Circle.coe_one, one_zpow]
+  · intro hi
+    rw [Finsupp.notMem_support_iff.1 hi, zpow_zero]
+
+/-- The difference of two trigonometric polynomials. -/
+theorem trigPoly_sub (c c' : (ι →₀ ℤ) →₀ ℂ) (z : ι → Circle) :
+    trigPoly (c - c') z = trigPoly c z - trigPoly c' z := by
+  classical
+  exact Finsupp.sum_sub_index fun _ _ _ ↦ sub_mul _ _ _
+
+/-- `trigPoly` commutes with finite sums of coefficients. -/
+theorem trigPoly_sum {κ : Type*} (s : Finset κ) (c : κ → (ι →₀ ℤ) →₀ ℂ) (z : ι → Circle) :
+    trigPoly (∑ k ∈ s, c k) z = ∑ k ∈ s, trigPoly (c k) z := by
+  classical
+  exact (Finsupp.sum_finsetSum_index (fun _ ↦ zero_mul _) fun _ _ _ ↦ add_mul _ _ _).symm
+
 /-- Composition of a monomial with `monoMap`. -/
 theorem mono_monoMap (a : κ → ι →₀ ℤ) (α : κ →₀ ℤ) (z : ι → Circle) :
     mono α (monoMap a z) = mono (α.sum fun k n ↦ n • a k) z := by
@@ -116,8 +151,8 @@ theorem mono_monoMap (a : κ → ι →₀ ℤ) (α : κ →₀ ℤ) (z : ι →
     rw [mono_add, hα, hβ, ← mono_add, Finsupp.sum_add_index' (h := fun k n ↦ n • a k)
       (fun k ↦ zero_smul ℤ (a k)) fun k m n ↦ add_smul m n (a k)]
   | single k n =>
-    have h : (monoMap a z k : ℂ) = mono (a k) z := (mono_eq_coe (a k) z).symm
-    rw [mono_single, Finsupp.sum_single_index (h := fun k n ↦ n • a k) (zero_smul ℤ (a k)), h]
+    rw [mono_single, Finsupp.sum_single_index (h := fun k n ↦ n • a k) (zero_smul ℤ (a k)),
+      coe_monoMap]
     exact ((monoChar z).map_zsmul_eq_zpow n (a k)).symm
 
 /-- The trigonometric polynomials are uniformly dense in the continuous functions. -/
@@ -183,6 +218,28 @@ theorem haarT_eq_pi (ι : Type*) [Fintype ι] :
     exact Measure.haarMeasure_self⟩
   exact Measure.isHaarMeasure_eq_of_isProbabilityMeasure _ _
 
+/-- `w^k = -1` for `w = e^{iπ/k}`, `k ≠ 0`. -/
+private theorem coe_exp_pi_div_zpow {k : ℤ} (hk : k ≠ 0) :
+    (Circle.exp (Real.pi / k) : ℂ) ^ k = -1 := by
+  rw [Circle.coe_exp, ← Complex.exp_intCast_mul, ← Complex.exp_pi_mul_I]
+  have : (k : ℂ) ≠ 0 := Int.cast_ne_zero.2 hk
+  congr 1
+  push_cast
+  field_simp
+
+/-- Orthogonality of the characters of the circle. -/
+theorem integral_coe_zpow_haarMeasure (n : ℤ) :
+    ∫ w : Circle, (w : ℂ) ^ n
+      ∂Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle) =
+      if n = 0 then 1 else 0 := by
+  have : IsProbabilityMeasure
+      (Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle)) :=
+    ⟨Measure.haarMeasure_self⟩
+  split_ifs with hn
+  · simp [hn]
+  · refine integral_eq_zero_of_mul_left_eq_neg (g := Circle.exp (Real.pi / n)) fun w ↦ ?_
+    rw [Circle.coe_mul, mul_zpow, coe_exp_pi_div_zpow hn, neg_one_mul]
+
 /-- Orthogonality of the monomials. -/
 theorem integral_mono (α : ι →₀ ℤ) [Decidable (α = 0)] :
     ∫ z, mono α z ∂haarT ι = if α = 0 then 1 else 0 := by
@@ -191,31 +248,9 @@ theorem integral_mono (α : ι →₀ ℤ) [Decidable (α = 0)] :
   obtain ⟨i, hi⟩ := Finsupp.ne_iff.1 h
   rw [Finsupp.zero_apply] at hi
   classical
-  set w : Circle := Circle.exp (Real.pi / α i)
-  have hw : w ^ α i ≠ 1 := by
-    have : α i • (Real.pi / α i) = Real.pi := by
-      rw [zsmul_eq_mul, mul_div_cancel₀ _ (Int.cast_ne_zero.2 hi)]
-    rw [← Circle.exp_zsmul, this]
-    intro h1
-    have := congrArg ((↑) : Circle → ℂ) h1
-    rw [Circle.coe_exp, Complex.exp_pi_mul_I, Circle.coe_one] at this
-    norm_num at this
-  have hζ : mono α (Pi.mulSingle i w) ≠ 1 := by
-    have : mono α (Pi.mulSingle i w) = ((w ^ α i : Circle) : ℂ) := by
-      rw [mono, Finsupp.prod, Finset.prod_eq_single i, Pi.mulSingle_eq_same, Circle.coe_zpow]
-      · intro j _ hj
-        rw [Pi.mulSingle_eq_of_ne hj, Circle.coe_one, one_zpow]
-      · intro hi'
-        exact absurd (Finsupp.notMem_support_iff.1 hi') hi
-    rw [this, Ne, Circle.coe_eq_one]
-    exact hw
-  have hI : mono α (Pi.mulSingle i w) * ∫ z, mono α z ∂haarT ι = ∫ z, mono α z ∂haarT ι := by
-    rw [← integral_const_mul]
-    simp_rw [← mono_apply_mul]
-    exact integral_mul_left_eq_self (mono α) _
-  have : (mono α (Pi.mulSingle i w) - 1) * ∫ z, mono α z ∂haarT ι = 0 := by
-    rw [sub_mul, one_mul, hI, sub_self]
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hζ)
+  refine integral_eq_zero_of_mul_left_eq_neg
+    (g := Pi.mulSingle i (Circle.exp (Real.pi / α i))) fun z ↦ ?_
+  rw [mono_apply_mul, mono_mulSingle, coe_exp_pi_div_zpow hi, neg_one_mul]
 
 /-- The Fourier coefficients of a trigonometric polynomial are its coefficients. -/
 theorem coeff_trigPoly (c : (ι →₀ ℤ) →₀ ℂ) : coeff (trigPoly c) = c := by
@@ -264,17 +299,19 @@ theorem coeff_congr {f g : (ι → Circle) → ℂ} (h : f =ᵐ[haarT ι] g) : c
   funext α
   exact integral_congr_ae (h.mono fun z hz ↦ by simp only [hz])
 
+/-- The integrand of a Fourier coefficient of an integrable function is integrable. -/
+theorem integrable_mul_conj_mono {f : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι))
+    (α : ι →₀ ℤ) : Integrable (fun z ↦ f z * conj (mono α z)) (haarT ι) :=
+  hf.mul_bdd (c := 1)
+    (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
+    (ae_of_all _ fun z ↦ by rw [RCLike.norm_conj, norm_mono])
+
 /-- The Fourier coefficients of a difference. -/
 theorem coeff_sub {f g : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι))
     (hg : Integrable g (haarT ι)) : coeff (f - g) = coeff f - coeff g := by
-  have key {F : (ι → Circle) → ℂ} (hF : Integrable F (haarT ι)) (α : ι →₀ ℤ) :
-      Integrable (fun z ↦ F z * conj (mono α z)) (haarT ι) :=
-    hF.mul_bdd (c := 1)
-      (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
-      (ae_of_all _ fun z ↦ by rw [RCLike.norm_conj, norm_mono])
   funext α
   simp only [coeff, Pi.sub_apply, sub_mul]
-  exact integral_sub (key hf α) (key hg α)
+  exact integral_sub (integrable_mul_conj_mono hf α) (integrable_mul_conj_mono hg α)
 
 /-- The Fourier coefficients are bounded by the `L^1` norm. -/
 theorem norm_coeff_le (f : (ι → Circle) → ℂ) (α : ι →₀ ℤ) :
@@ -321,6 +358,43 @@ theorem eq_haarT_of_integral_mono {ν : Measure (ι → Circle)} [IsProbabilityM
   rw [← integral_complex_ofReal, ← integral_complex_ofReal]
   exact hcont (Complex.continuous_ofReal.comp F.continuous)
 
+/-- An integrable function that is orthogonal to the continuous functions vanishes a.e. -/
+private theorem ae_eq_zero_of_integral_mul_eq_zero {u : (ι → Circle) → ℂ}
+    (hu : Integrable u (haarT ι))
+    (h : ∀ F : (ι → Circle) → ℂ, Continuous F → ∫ z, u z * F z ∂haarT ι = 0) :
+    u =ᵐ[haarT ι] 0 := by
+  have hmul {F : (ι → Circle) → ℂ} (hF : Continuous F) :
+      Integrable (fun z ↦ u z * F z) (haarT ι) := by
+    obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hF.continuousOn
+    exact hu.mul_bdd hF.aestronglyMeasurable (ae_of_all _ fun z ↦ hC z (mem_univ z))
+  -- the integrals of `u` on the closed sets vanish
+  refine ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero hu fun s hs ↦ ?_
+  let _ := TopologicalSpace.metrizableSpaceMetric (ι → Circle)
+  have hδ (n : ℕ) : (0 : ℝ) < 1 / (n + 1) := Nat.one_div_pos_of_nat
+  let φ (n : ℕ) (z : ι → Circle) : ℂ := ((thickenedIndicator (hδ n) s z : ℝ) : ℂ)
+  have hφ (n : ℕ) : Continuous (φ n) :=
+    Complex.continuous_ofReal.comp
+      (NNReal.continuous_coe.comp (thickenedIndicator (hδ n) s).continuous)
+  have hlim : Tendsto (fun n ↦ ∫ z, u z * φ n z ∂haarT ι) atTop
+      (𝓝 (∫ z, s.indicator u z ∂haarT ι)) := by
+    refine tendsto_integral_of_dominated_convergence (fun z ↦ ‖u z‖)
+      (fun n ↦ (hmul (hφ n)).aestronglyMeasurable) hu.norm (fun n ↦ ae_of_all _ fun z ↦ ?_)
+      (ae_of_all _ fun z ↦ ?_)
+    · rw [norm_mul, Complex.norm_real, NNReal.norm_eq]
+      exact mul_le_of_le_one_right (norm_nonneg _)
+        (mod_cast thickenedIndicator_le_one (hδ n) s z)
+    · have := tendsto_pi_nhds.1 (thickenedIndicator_tendsto_indicator_closure hδ
+        tendsto_one_div_add_atTop_nhds_zero_nat s) z
+      have := (Complex.continuous_ofReal.tendsto _).comp (NNReal.tendsto_coe.2 this)
+      rw [hs.closure_eq] at this
+      have hind : s.indicator u z
+          = u z * (((s.indicator (fun _ ↦ 1) z : NNReal) : ℝ) : ℂ) := by
+        by_cases hz : z ∈ s <;> simp [hz]
+      rw [hind]
+      exact this.const_mul (u z)
+  rw [← integral_indicator hs.measurableSet]
+  exact tendsto_nhds_unique hlim (by simp_rw [h _ (hφ _)]; exact tendsto_const_nhds)
+
 /-- An integrable function is determined by its Fourier coefficients. -/
 theorem ae_eq_of_coeff_eq {f g : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι))
     (hg : Integrable g (haarT ι)) (h : coeff f = coeff g) : f =ᵐ[haarT ι] g := by
@@ -343,46 +417,19 @@ theorem ae_eq_of_coeff_eq {f g : (ι → Circle) → ℂ} (hf : Integrable f (ha
       simpa only [coeff, mono_neg, Complex.conj_conj, Pi.zero_apply] using this
     simp_rw [mul_left_comm (u _), integral_const_mul, h1, mul_zero]
   -- hence to the continuous functions
-  have hcont {F : (ι → Circle) → ℂ} (hF : Continuous F) : ∫ z, u z * F z ∂haarT ι = 0 := by
-    refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε hε ↦ ?_)
-    set δ := ε / (∫ z, ‖u z‖ ∂haarT ι + 1) with hδ
-    obtain ⟨c, hc⟩ := exists_trigPoly_near hF (show 0 < δ by positivity)
-    have : ∫ z, u z * F z ∂haarT ι = ∫ z, u z * (F z - trigPoly c z) ∂haarT ι := by
-      simp_rw [mul_sub]
-      rw [integral_sub (hmul hF) (hmul (continuous_trigPoly c)), hpoly, sub_zero]
-    rw [this, zero_add]
-    refine (norm_integral_le_of_norm_le (hh.norm.mul_const δ) (ae_of_all _ fun z ↦ ?_)).trans ?_
-    · rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left (hc z).le (norm_nonneg _)
-    · rw [integral_mul_const, hδ, mul_div_assoc', div_le_iff₀ (by positivity)]
-      linarith [mul_comm ε (∫ z, ‖u z‖ ∂haarT ι)]
-  -- hence its integrals on the closed sets vanish
-  refine ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero hh fun s hs ↦ ?_
-  let _ := TopologicalSpace.metrizableSpaceMetric (ι → Circle)
-  have hδ (n : ℕ) : (0 : ℝ) < 1 / (n + 1) := Nat.one_div_pos_of_nat
-  let φ (n : ℕ) (z : ι → Circle) : ℂ := ((thickenedIndicator (hδ n) s z : ℝ) : ℂ)
-  have hφ (n : ℕ) : Continuous (φ n) :=
-    Complex.continuous_ofReal.comp
-      (NNReal.continuous_coe.comp (thickenedIndicator (hδ n) s).continuous)
-  have hlim : Tendsto (fun n ↦ ∫ z, u z * φ n z ∂haarT ι) atTop
-      (𝓝 (∫ z, s.indicator u z ∂haarT ι)) := by
-    refine tendsto_integral_of_dominated_convergence (fun z ↦ ‖u z‖)
-      (fun n ↦ (hmul (hφ n)).aestronglyMeasurable) hh.norm (fun n ↦ ae_of_all _ fun z ↦ ?_)
-      (ae_of_all _ fun z ↦ ?_)
-    · rw [norm_mul, Complex.norm_real, NNReal.norm_eq]
-      exact mul_le_of_le_one_right (norm_nonneg _)
-        (mod_cast thickenedIndicator_le_one (hδ n) s z)
-    · have := tendsto_pi_nhds.1 (thickenedIndicator_tendsto_indicator_closure hδ
-        tendsto_one_div_add_atTop_nhds_zero_nat s) z
-      have := (Complex.continuous_ofReal.tendsto _).comp (NNReal.tendsto_coe.2 this)
-      rw [hs.closure_eq] at this
-      have hind : s.indicator u z
-          = u z * (((s.indicator (fun _ ↦ 1) z : NNReal) : ℝ) : ℂ) := by
-        by_cases hz : z ∈ s <;> simp [hz]
-      rw [hind]
-      exact this.const_mul (u z)
-  rw [← integral_indicator hs.measurableSet]
-  exact tendsto_nhds_unique hlim (by simp_rw [hcont (hφ _)]; exact tendsto_const_nhds)
+  refine ae_eq_zero_of_integral_mul_eq_zero hh fun F hF ↦ ?_
+  refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε hε ↦ ?_)
+  set δ := ε / (∫ z, ‖u z‖ ∂haarT ι + 1) with hδ
+  obtain ⟨c, hc⟩ := exists_trigPoly_near hF (show 0 < δ by positivity)
+  have : ∫ z, u z * F z ∂haarT ι = ∫ z, u z * (F z - trigPoly c z) ∂haarT ι := by
+    simp_rw [mul_sub]
+    rw [integral_sub (hmul hF) (hmul (continuous_trigPoly c)), hpoly, sub_zero]
+  rw [this, zero_add]
+  refine (norm_integral_le_of_norm_le (hh.norm.mul_const δ) (ae_of_all _ fun z ↦ ?_)).trans ?_
+  · rw [norm_mul]
+    exact mul_le_mul_of_nonneg_left (hc z).le (norm_nonneg _)
+  · rw [integral_mul_const, hδ, mul_div_assoc', div_le_iff₀ (by positivity)]
+    linarith [mul_comm ε (∫ z, ‖u z‖ ∂haarT ι)]
 
 /-- Independent monomials are independent variables with uniform distribution. -/
 theorem measurePreserving_monoMap [Countable κ] {a : κ → ι →₀ ℤ} (ha : LinearIndependent ℤ a) :

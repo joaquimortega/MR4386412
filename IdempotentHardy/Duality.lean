@@ -30,7 +30,7 @@ section Weight
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {p : ℝ≥0∞} {f h : X → ℂ}
 
 /-- The pointwise bound `| |a|^{r-2} a b̄ | ≤ (|a| + |b|)^r` for `r ≥ 1`. -/
-private lemma norm_weight_mul_conj_le {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) :
+private theorem norm_weight_mul_conj_le {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) :
     ‖((‖a‖ ^ (r - 2) : ℝ) : ℂ) * a * conj b‖ ≤ (‖a‖ + ‖b‖) ^ r := by
   rcases eq_or_ne a 0 with rfl | ha
   · simpa using Real.rpow_nonneg (norm_nonneg b) r
@@ -45,7 +45,8 @@ private lemma norm_weight_mul_conj_le {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) :
   refine mul_le_mul (Real.rpow_le_rpow (norm_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))
     (by linarith)) (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _) (by positivity)
 
-private lemma integrable_norm_add_rpow (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
+/-- `(|f| + |h|)^p` is integrable for `f, h` in `L^p`, `1 ≤ p < ∞`. -/
+private theorem integrable_norm_add_rpow (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
     (hh : MemLp h p μ) : Integrable (fun x ↦ (‖f x‖ + ‖h x‖) ^ p.toReal) μ := by
   have h0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have := (hf.norm.add hh.norm).integrable_norm_rpow h0 hpt
@@ -53,10 +54,12 @@ private lemma integrable_norm_add_rpow (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : Me
   simp only [Pi.add_apply]
   rw [Real.norm_of_nonneg (by positivity)]
 
-private lemma one_le_toReal (hp : 1 ≤ p) (hpt : p ≠ ∞) : 1 ≤ p.toReal := by
+/-- The real exponent of `1 ≤ p < ∞` is at least `1`. -/
+private theorem one_le_toReal (hp : 1 ≤ p) (hpt : p ≠ ∞) : 1 ≤ p.toReal := by
   simpa using ENNReal.toReal_mono hpt hp
 
-private lemma integrable_weight_mul_conj (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
+/-- `|f|^{p-2} f h̄` is integrable for `f, h` in `L^p`, `1 ≤ p < ∞`. -/
+private theorem integrable_weight_mul_conj (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
     (hh : MemLp h p μ) :
     Integrable (fun x ↦ ((‖f x‖ ^ (p.toReal - 2) : ℝ) : ℂ) * f x * conj (h x)) μ := by
   refine (integrable_norm_add_rpow hp hpt hf hh).mono' ?_
@@ -66,7 +69,7 @@ private lemma integrable_weight_mul_conj (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : 
   exact (hf.aestronglyMeasurable.norm.aemeasurable.pow_const _).aestronglyMeasurable
 
 /-- Hölder's inequality in the form used in Shapiro's theorem. -/
-private lemma integral_rpow_le_of_le_integral_mul {r : ℝ} (hr : 1 ≤ r) {a b : X → ℝ}
+private theorem integral_rpow_le_of_le_integral_mul {r : ℝ} (hr : 1 ≤ r) {a b : X → ℝ}
     (ha : ∀ x, 0 ≤ a x) (hb : ∀ x, 0 ≤ b x) (haL : MemLp a (ENNReal.ofReal r) μ)
     (hbL : MemLp b (ENNReal.ofReal r) μ)
     (hle : ∫ x, a x ^ r ∂μ ≤ ∫ x, a x ^ (r - 1) * b x ∂μ) (hr1 : r ≠ 1) :
@@ -99,7 +102,7 @@ private lemma integral_rpow_le_of_le_integral_mul {r : ℝ} (hr : 1 ≤ r) {a b 
   exact (Real.rpow_le_rpow_iff hA0 hB0 (by positivity)).1 h2
 
 /-- The sufficiency part of Shapiro's theorem. It needs no condition for `p = 1`. -/
-private lemma eLpNorm_le_of_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ ∞)
+private theorem eLpNorm_le_of_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ ∞)
     (hf : MemLp f p μ) (hh : MemLp h p μ)
     (h0 : ∫ x, ((‖f x‖ ^ (p.toReal - 2) : ℝ) : ℂ) * f x * conj (h x) ∂μ = 0) :
     eLpNorm f p μ ≤ eLpNorm (f + h) p μ := by
@@ -159,7 +162,7 @@ private lemma eLpNorm_le_of_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ 
     (e ▸ hf.norm) (e ▸ hg.norm) hle hr1
 
 /-- The derivative of `t ↦ |a + t b|^r` at `0`. -/
-private lemma hasDerivAt_norm_add_mul_rpow {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) (h : r = 1 → a ≠ 0) :
+private theorem hasDerivAt_norm_add_mul_rpow {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) (h : r = 1 → a ≠ 0) :
     HasDerivAt (fun t : ℝ ↦ ‖a + t * b‖ ^ r)
       (r * (((‖a‖ ^ (r - 2) : ℝ) : ℂ) * a * conj b).re) 0 := by
   have hlin : HasDerivAt (fun t : ℝ ↦ a + t * b) b 0 := by
@@ -188,7 +191,8 @@ private lemma hasDerivAt_norm_add_mul_rpow {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) 
   rw [e _ ha'.le, show 2 * (r / 2 - 1) = r - 2 by ring]
   ring
 
-private lemma abs_rpow_sub_rpow_le {r M x y : ℝ} (hr : 1 ≤ r) (hx : x ∈ Icc 0 M)
+/-- The function `x ↦ x^r`, `r ≥ 1`, is Lipschitz on `[0, M]` with constant `r M^{r-1}`. -/
+private theorem abs_rpow_sub_rpow_le {r M x y : ℝ} (hr : 1 ≤ r) (hx : x ∈ Icc 0 M)
     (hy : y ∈ Icc 0 M) : |x ^ r - y ^ r| ≤ r * M ^ (r - 1) * |x - y| := by
   have := (convex_Icc (0 : ℝ) M).norm_image_sub_le_of_norm_hasDerivWithin_le
     (f := fun t ↦ t ^ r) (f' := fun t ↦ r * t ^ (r - 1)) (C := r * M ^ (r - 1))
@@ -200,8 +204,38 @@ private lemma abs_rpow_sub_rpow_le {r M x y : ℝ} (hr : 1 ≤ r) (hx : x ∈ Ic
     hy hx
   simpa only [Real.norm_eq_abs] using this
 
+/-- The function `t ↦ |a + t b|^r`, `r ≥ 1`, is Lipschitz on `(-1, 1)`. -/
+private theorem lipschitzOnWith_norm_add_mul_rpow {r : ℝ} (hr : 1 ≤ r) (a b : ℂ) :
+    LipschitzOnWith (Real.nnabs (r * (‖a‖ + ‖b‖) ^ r)) (fun t : ℝ ↦ ‖a + t * b‖ ^ r)
+      (Metric.ball 0 1) := by
+  have hr0 : 0 ≤ r := zero_le_one.trans hr
+  set M := ‖a‖ + ‖b‖
+  refine LipschitzOnWith.of_dist_le_mul fun s hs t ht ↦ ?_
+  have hmem : ∀ u ∈ Metric.ball (0 : ℝ) 1, ‖a + u * b‖ ∈ Icc 0 M := fun u hu ↦ by
+    have hu' : ‖(u : ℂ)‖ ≤ 1 := by
+      rw [Complex.norm_real]
+      exact (mem_ball_zero_iff.1 hu).le
+    refine ⟨norm_nonneg _, (norm_add_le _ _).trans ?_⟩
+    rw [norm_mul]
+    exact add_le_add le_rfl (mul_le_of_le_one_left (norm_nonneg _) hu')
+  have hM0 : 0 ≤ M := by positivity
+  have h4 : |‖a + s * b‖ - ‖a + t * b‖| ≤ M * |s - t| := by
+    refine (abs_norm_sub_norm_le _ _).trans ?_
+    rw [show a + s * b - (a + t * b) = ((s - t : ℝ) : ℂ) * b by push_cast; ring,
+      norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_comm]
+    exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (norm_nonneg _)) (abs_nonneg _)
+  rw [Real.dist_eq, Real.dist_eq, Real.coe_nnabs,
+    abs_of_nonneg (mul_nonneg hr0 (Real.rpow_nonneg hM0 _))]
+  calc |‖a + s * b‖ ^ r - ‖a + t * b‖ ^ r|
+      ≤ r * M ^ (r - 1) * |‖a + s * b‖ - ‖a + t * b‖| :=
+        abs_rpow_sub_rpow_le hr (hmem s hs) (hmem t ht)
+    _ ≤ r * M ^ (r - 1) * (M * |s - t|) := by gcongr
+    _ = r * M ^ r * |s - t| := by
+        rw [mul_assoc, ← mul_assoc (M ^ (r - 1)),
+          ← Real.rpow_add_one' hM0 (by linarith), sub_add_cancel, ← mul_assoc]
+
 /-- The necessity part of Shapiro's theorem, for the real part. -/
-private lemma re_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
+private theorem re_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p μ)
     (h1 : p = 1 → ∀ᵐ x ∂μ, f x ≠ 0) (hh : MemLp h p μ)
     (hmin : ∀ t : ℝ, eLpNorm f p μ ≤ eLpNorm (fun x ↦ f x + t * h x) p μ) :
     (∫ x, ((‖f x‖ ^ (p.toReal - 2) : ℝ) : ℂ) * f x * conj (h x) ∂μ).re = 0 := by
@@ -235,30 +269,7 @@ private lemma re_integral_weight_eq_zero (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : 
     rw [integral_const_mul] at h0
     have h3 := (mul_eq_zero.1 h0).resolve_left hrpos.ne'
     exact (integral_re hI).symm.trans h3
-  · set M := ‖f x‖ + ‖h x‖
-    refine LipschitzOnWith.of_dist_le_mul fun s hs t ht ↦ ?_
-    have hmem : ∀ u ∈ Metric.ball (0 : ℝ) 1, ‖f x + u * h x‖ ∈ Icc 0 M := fun u hu ↦ by
-      have hu' : ‖(u : ℂ)‖ ≤ 1 := by
-        rw [Complex.norm_real]
-        exact (mem_ball_zero_iff.1 hu).le
-      refine ⟨norm_nonneg _, (norm_add_le _ _).trans ?_⟩
-      rw [norm_mul]
-      exact add_le_add le_rfl (mul_le_of_le_one_left (norm_nonneg _) hu')
-    have hM0 : 0 ≤ M := by positivity
-    have h4 : |‖f x + s * h x‖ - ‖f x + t * h x‖| ≤ M * |s - t| := by
-      refine (abs_norm_sub_norm_le _ _).trans ?_
-      rw [show f x + s * h x - (f x + t * h x) = ((s - t : ℝ) : ℂ) * h x by push_cast; ring,
-        norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_comm]
-      exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (norm_nonneg _)) (abs_nonneg _)
-    rw [Real.dist_eq, Real.dist_eq, Real.coe_nnabs, abs_of_nonneg (mul_nonneg hrpos.le
-        (Real.rpow_nonneg hM0 _))]
-    calc |‖f x + s * h x‖ ^ p.toReal - ‖f x + t * h x‖ ^ p.toReal|
-        ≤ p.toReal * M ^ (p.toReal - 1) * |‖f x + s * h x‖ - ‖f x + t * h x‖| :=
-          abs_rpow_sub_rpow_le hr (hmem s hs) (hmem t ht)
-      _ ≤ p.toReal * M ^ (p.toReal - 1) * (M * |s - t|) := by gcongr
-      _ = p.toReal * M ^ p.toReal * |s - t| := by
-          rw [mul_assoc, ← mul_assoc (M ^ (p.toReal - 1)),
-            ← Real.rpow_add_one' hM0 (by linarith), sub_add_cancel, ← mul_assoc]
+  · exact lipschitzOnWith_norm_add_mul_rpow hr _ _
   · have h5 : ∀ᵐ x ∂μ, p.toReal = 1 → f x ≠ 0 := by
       by_cases hp1 : p = 1
       · exact (h1 hp1).mono fun x hx _ ↦ hx
@@ -379,14 +390,10 @@ theorem lemma_3_1 (hp : 1 ≤ p) (hpt : p ≠ ∞) {Γ : Set (ι →₀ ℤ)} (h
     have e : b • mono l = trigPoly (Finsupp.single l b) := by
       funext z
       simp [trigPoly_single]
-    have hint : ∀ g : (ι → Circle) → ℂ, MemLp g p (haarT ι) →
-        Integrable (fun z ↦ g z * conj (mono α z)) (haarT ι) := fun g hg ↦
-      (hg.integrable hp).mul_bdd (c := 1)
-        (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
-        (.of_forall fun z ↦ by simp [norm_mono])
     rw [← coeff_trigPoly (Finsupp.single l b), ← e]
     simp only [coeff, Pi.add_apply, add_mul]
-    exact integral_add (hint f hf.memLp) (hint _ hhp)
+    exact integral_add (integrable_mul_conj_mono (hf.memLp.integrable hp) α)
+      (integrable_mul_conj_mono (hhp.integrable hp) α)
   have hF : MemHardy p (f + b • mono l) := by
     refine ⟨hf.memLp.add hhp, fun α hα ↦ ?_⟩
     have hne : l ≠ α := fun e ↦ hα (e ▸ hl.1.2)

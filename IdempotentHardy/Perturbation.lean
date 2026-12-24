@@ -15,7 +15,7 @@ public import IdempotentHardy.Torus
 * Both Taylor estimates come from the binomial series of `(1 + w) ^ s`, uniformly for `‖w‖ ≤ 1/2`.
 * In the expansion of Lemma 2.4 the terms `ε^m P_m` of different degrees are shown to be orthogonal
   by rotating both variables by the same unimodular number, under which `P_m` is homogeneous of
-  degree `m` (a variant of the averaging argument of the blueprint).
+  degree `m`, and using the invariance of the Haar measure.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -174,6 +174,14 @@ private theorem integral_line_main (A B C : ℝ) :
     integral_const_mul, h1, h2]
   simp
 
+/-- For small `ε`, both `|ε| ≤ 1` and `K |ε| ≤ 1/2`. -/
+private theorem eventually_abs_le (K : ℝ) : ∀ᶠ ε : ℝ in 𝓝 0, |ε| ≤ 1 ∧ K * |ε| ≤ 1 / 2 := by
+  have h1 : Tendsto (fun ε : ℝ ↦ |ε|) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_abs.tendsto (0 : ℝ))
+  have h2 : Tendsto (fun ε : ℝ ↦ K * |ε|) (𝓝 0) (𝓝 0) := by
+    simpa using h1.const_mul K
+  exact (h1.eventually_le_const one_pos).and (h2.eventually_le_const (by norm_num))
+
 /-- The pointwise estimate in the proof of Lemma 2.3, with `s = q / 2`, `x = Re z` and
 `y = Re z²`. -/
 private theorem exists_line_bound (s c : ℝ) : ∃ C : ℝ, ∀ᶠ ε : ℝ in 𝓝 0, ∀ x y : ℝ,
@@ -188,13 +196,7 @@ private theorem exists_line_bound (s c : ℝ) : ∃ C : ℝ, ∀ᶠ ε : ℝ in 
   set L : ℝ := |s * (s - 1) / 2| *
     (4 * |1 + c| * (1 + c ^ 2 + 2 * |c|) + (1 + c ^ 2 + 2 * |c|) ^ 2) with hL
   refine ⟨|C| * K ^ 3 + L, ?_⟩
-  have hsmall : ∀ᶠ ε : ℝ in 𝓝 0, |ε| ≤ 1 ∧ K * |ε| ≤ 1 / 2 := by
-    have h1 : Tendsto (fun ε : ℝ ↦ |ε|) (𝓝 0) (𝓝 0) := by
-      simpa using (continuous_abs.tendsto (0 : ℝ))
-    have h2 : Tendsto (fun ε : ℝ ↦ K * |ε|) (𝓝 0) (𝓝 0) := by
-      simpa using h1.const_mul K
-    exact (h1.eventually_le_const one_pos).and (h2.eventually_le_const (by norm_num))
-  filter_upwards [hsmall] with ε ⟨hε1, hε2⟩ x y hx hy hxy
+  filter_upwards [eventually_abs_le K] with ε ⟨hε1, hε2⟩ x y hx hy hxy
   set v := 1 + c ^ 2 + 2 * c * y with hvdef
   set u := 2 * ε * (1 + c) * x + ε ^ 2 * v with hu
   have hv : |v| ≤ 1 + c ^ 2 + 2 * |c| := by
@@ -291,6 +293,7 @@ private def planeRem (b : ℕ → ℂ) (c L M e : ℂ) : ℂ :=
   b 5 * (5 * c * L ^ 4 * M + 10 * c ^ 2 * e * L ^ 3 * M ^ 2 + 10 * c ^ 3 * e ^ 2 * L ^ 2 * M ^ 3 +
     5 * c ^ 4 * e ^ 3 * L * M ^ 4 + c ^ 5 * e ^ 4 * M ^ 5)
 
+/-- The Taylor polynomial of order `5`, ordered by the powers of `e`. -/
 private theorem sum_range_six_eq (b : ℕ → ℂ) (c L M e : ℂ) :
     ∑ j ∈ Finset.range 6, b j * (e * L + c * e ^ 2 * M) ^ j =
       (∑ m : Fin 6, e ^ (m : ℕ) * planeTerm b c L M m) + e ^ 6 * planeRem b c L M e := by
@@ -298,6 +301,7 @@ private theorem sum_range_six_eq (b : ℕ → ℂ) (c L M e : ℂ) :
   simp
   ring
 
+/-- The part of degree `m` is homogeneous of degree `m` under rotations. -/
 private theorem planeTerm_homogeneous (b : ℕ → ℂ) (c L M ζ : ℂ) (m : Fin 6) :
     planeTerm b c (ζ * L) (ζ ^ 2 * M) m = ζ ^ (m : ℕ) * planeTerm b c L M m := by
   fin_cases m <;> simp [planeTerm] <;> ring
@@ -386,17 +390,29 @@ private theorem integral_norm_sq_quadratic (α β : ℂ) :
   rw [h]
   ring
 
-/-- The uniform estimate in the proof of Lemma 2.4: up to `O(ε⁶)`, `|1 + w|^q` is the square of
-the Taylor polynomial of `(1 + w)^{q/2}` in which the terms of degree `≥ 6` in `ε` are dropped. -/
-private theorem exists_plane_bound (q c : ℝ) : ∃ E : ℝ, ∀ᶠ ε : ℝ in 𝓝 0,
-    ∀ z : Fin 2 → Circle,
-      0 < ‖1 + ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ∧
-      |‖1 + ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ^ q -
-        ‖∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) * planeTerm (Ring.choose ((q / 2 : ℝ) : ℂ)) c
-          ((z 0 : ℂ) + z 1) (z 0 * z 1) m‖ ^ 2| ≤ E * |ε| ^ 6 := by
-  set b : ℕ → ℂ := Ring.choose ((q / 2 : ℝ) : ℂ)
-  obtain ⟨C, hC⟩ := exists_norm_one_add_cpow_sub_le ((q / 2 : ℝ) : ℂ) 6
-  set K : ℝ := 2 + |c| with hK
+/-- `|ε (z₁ + z₂) + c ε² z₁ z₂| ≤ (2 + |c|) |ε|` for `|ε| ≤ 1`. -/
+private theorem norm_plane_le (c : ℝ) {ε : ℝ} (hε : |ε| ≤ 1) (z : Fin 2 → Circle) :
+    ‖(ε : ℂ) * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ≤ (2 + |c|) * |ε| := by
+  have hL : ‖(z 0 : ℂ) + z 1‖ ≤ 2 := (norm_add_le _ _).trans (by norm_num [Circle.norm_coe])
+  have hsq : |ε| ^ 2 ≤ |ε| := by nlinarith [abs_nonneg ε]
+  calc _ ≤ ‖(ε : ℂ) * ((z 0 : ℂ) + z 1)‖ + ‖(c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ := norm_add_le _ _
+    _ = |ε| * ‖(z 0 : ℂ) + z 1‖ + |c| * |ε| ^ 2 := by
+      simp [Circle.norm_coe]
+    _ ≤ |ε| * 2 + |c| * |ε| := by gcongr
+    _ = (2 + |c|) * |ε| := by ring
+
+/-- Uniformly for small `ε`, the Taylor polynomial of `(1 + w)^s` in which the terms of degree
+`≥ 6` in `ε` are dropped is bounded and differs from `(1 + w)^s` by `O(ε⁶)`, where
+`w = ε (z₁ + z₂) + c ε² z₁ z₂`. -/
+private theorem exists_norm_cpow_sub_planeTerm_le (s : ℂ) (c : ℝ) : ∃ E B : ℝ, 0 ≤ E ∧ 0 ≤ B ∧
+    ∀ ε : ℝ, |ε| ≤ 1 → (2 + |c|) * |ε| ≤ 1 / 2 → ∀ z : Fin 2 → Circle,
+      ‖(1 + (ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1))) ^ s -
+          ∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) *
+            planeTerm (Ring.choose s) c ((z 0 : ℂ) + z 1) (z 0 * z 1) m‖ ≤ E * |ε| ^ 6 ∧
+      ‖∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) *
+        planeTerm (Ring.choose s) c ((z 0 : ℂ) + z 1) (z 0 * z 1) m‖ ≤ B := by
+  set b : ℕ → ℂ := Ring.choose s
+  obtain ⟨C, hC⟩ := exists_norm_one_add_cpow_sub_le s 6
   have hcont : Continuous fun x : ℝ × (Fin 2 → Circle) ↦
       planeRem b c ((x.2 0 : ℂ) + x.2 1) (x.2 0 * x.2 1) x.1 := by
     unfold planeRem
@@ -410,72 +426,73 @@ private theorem exists_plane_bound (q c : ℝ) : ∃ E : ℝ, ∀ᶠ ε : ℝ in
     (isCompact_univ (X := Fin 2 → Circle))
   obtain ⟨D, hD⟩ := hcpt.exists_bound_of_continuousOn hcont.continuousOn
   obtain ⟨B, hB⟩ := hcpt.exists_bound_of_continuousOn hcont'.continuousOn
-  set E₀ : ℝ := |C| * K ^ 6 + |D| with hE₀
-  refine ⟨E₀ * (2 * |B| + E₀), ?_⟩
-  have hsmall : ∀ᶠ ε : ℝ in 𝓝 0, |ε| ≤ 1 ∧ K * |ε| ≤ 1 / 2 := by
-    have h1 : Tendsto (fun ε : ℝ ↦ |ε|) (𝓝 0) (𝓝 0) := by
-      simpa using (continuous_abs.tendsto (0 : ℝ))
-    have h2 : Tendsto (fun ε : ℝ ↦ K * |ε|) (𝓝 0) (𝓝 0) := by
-      simpa using h1.const_mul K
-    exact (h1.eventually_le_const one_pos).and (h2.eventually_le_const (by norm_num))
-  filter_upwards [hsmall] with ε ⟨hε1, hε2⟩ z
+  refine ⟨|C| * (2 + |c|) ^ 6 + |D|, |B|, by positivity, abs_nonneg _, fun ε hε1 hε2 z ↦ ?_⟩
   have hmem : (ε, z) ∈ Icc (-1 : ℝ) 1 ×ˢ (univ : Set (Fin 2 → Circle)) :=
     ⟨abs_le.1 hε1, mem_univ _⟩
+  refine ⟨?_, (hB _ hmem).trans (le_abs_self B)⟩
   set L : ℂ := (z 0 : ℂ) + z 1
-  set M : ℂ := (z 0 : ℂ) * z 1 with hM
+  set M : ℂ := (z 0 : ℂ) * z 1
   set w : ℂ := ε * L + c * ε ^ 2 * M with hw
-  have hw1 : 1 + ε * L + (c : ℂ) * ε ^ 2 * M = 1 + w := by rw [hw, add_assoc]
-  have hL2 : ‖L‖ ≤ 2 := (norm_add_le _ _).trans (by norm_num [Circle.norm_coe])
-  have hM1 : ‖M‖ = 1 := by simp [hM]
-  have hwK : ‖w‖ ≤ K * |ε| := by
-    have hsq : |ε| ^ 2 ≤ |ε| := by nlinarith [abs_nonneg ε]
-    calc ‖w‖ ≤ ‖(ε : ℂ) * L‖ + ‖(c : ℂ) * ε ^ 2 * M‖ := norm_add_le _ _
-      _ = |ε| * ‖L‖ + |c| * |ε| ^ 2 := by
-        simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, hM1, mul_one]
-      _ ≤ |ε| * 2 + |c| * |ε| := by gcongr
-      _ = K * |ε| := by rw [hK]; ring
-  have hw2 : ‖w‖ ≤ 1 / 2 := hwK.trans hε2
+  have hwK : ‖w‖ ≤ (2 + |c|) * |ε| := norm_plane_le c hε1 z
+  have hT : ∑ j ∈ Finset.range 6, b j * w ^ j =
+      (∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) * planeTerm b c L M m) +
+        (ε : ℂ) ^ 6 * planeRem b c L M ε := by
+    rw [hw, sum_range_six_eq]
+  have h1 : ‖(1 + w) ^ s - ∑ j ∈ Finset.range 6, b j * w ^ j‖ ≤
+      |C| * (2 + |c|) ^ 6 * |ε| ^ 6 := by
+    refine (hC w (hwK.trans hε2)).trans ?_
+    rw [mul_assoc, ← mul_pow]
+    exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (norm_nonneg _) hwK 6)
+      (by positivity) (abs_nonneg _)
+  have h2 : ‖(ε : ℂ) ^ 6 * planeRem b c L M ε‖ ≤ |D| * |ε| ^ 6 := by
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, mul_comm]
+    exact mul_le_mul_of_nonneg_right ((hD _ hmem).trans (le_abs_self D))
+      (pow_nonneg (abs_nonneg ε) 6)
+  have e : (1 + w) ^ s - ∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) * planeTerm b c L M m =
+      ((1 + w) ^ s - ∑ j ∈ Finset.range 6, b j * w ^ j) +
+        (ε : ℂ) ^ 6 * planeRem b c L M ε := by
+    rw [hT]
+    ring
+  rw [e, add_mul]
+  exact (norm_add_le _ _).trans (add_le_add h1 h2)
+
+/-- The uniform estimate in the proof of Lemma 2.4: up to `O(ε⁶)`, `|1 + w|^q` is the square of
+the Taylor polynomial of `(1 + w)^{q/2}` in which the terms of degree `≥ 6` in `ε` are dropped. -/
+private theorem exists_plane_bound (q c : ℝ) : ∃ E : ℝ, ∀ᶠ ε : ℝ in 𝓝 0,
+    ∀ z : Fin 2 → Circle,
+      0 < ‖1 + ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ∧
+      |‖1 + ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ^ q -
+        ‖∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) * planeTerm (Ring.choose ((q / 2 : ℝ) : ℂ)) c
+          ((z 0 : ℂ) + z 1) (z 0 * z 1) m‖ ^ 2| ≤ E * |ε| ^ 6 := by
+  obtain ⟨E, B, hE, hB, h⟩ := exists_norm_cpow_sub_planeTerm_le ((q / 2 : ℝ) : ℂ) c
+  refine ⟨E * (2 * B + E), ?_⟩
+  filter_upwards [eventually_abs_le (2 + |c|)] with ε ⟨hε1, hε2⟩ z
+  obtain ⟨hXA, hAB⟩ := h ε hε1 hε2 z
+  have hw : ‖(ε : ℂ) * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ≤ 1 / 2 :=
+    (norm_plane_le c hε1 z).trans hε2
+  simp only [add_assoc (1 : ℂ)]
+  set w : ℂ := ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)
   have hpos : 0 < ‖1 + w‖ := by
     have h := norm_sub_norm_le (1 : ℂ) (-w)
     rw [norm_one, norm_neg, sub_neg_eq_add] at h
     linarith
-  rw [hw1]
   refine ⟨hpos, ?_⟩
   set X : ℂ := (1 + w) ^ ((q / 2 : ℝ) : ℂ) with hX
-  set A : ℂ := ∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) * planeTerm b c L M m with hA
+  set A : ℂ := ∑ m : Fin 6, (ε : ℂ) ^ (m : ℕ) *
+    planeTerm (Ring.choose ((q / 2 : ℝ) : ℂ)) c ((z 0 : ℂ) + z 1) (z 0 * z 1) m
   have hXq : ‖1 + w‖ ^ q = ‖X‖ ^ 2 := by
     rw [hX, Complex.norm_cpow_real, ← Real.rpow_mul_natCast (norm_nonneg _)]
     congr 1
     push_cast
     ring
-  have hXA : ‖X - A‖ ≤ E₀ * |ε| ^ 6 := by
-    have hT : ∑ j ∈ Finset.range 6, b j * w ^ j = A + (ε : ℂ) ^ 6 * planeRem b c L M ε := by
-      rw [hw, hA, sum_range_six_eq]
-    have h1 : ‖X - ∑ j ∈ Finset.range 6, b j * w ^ j‖ ≤ |C| * K ^ 6 * |ε| ^ 6 := by
-      refine (hC w hw2).trans ?_
-      rw [mul_assoc, ← mul_pow]
-      exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (norm_nonneg _) hwK 6)
-        (by positivity) (abs_nonneg _)
-    have h2 : ‖(ε : ℂ) ^ 6 * planeRem b c L M ε‖ ≤ |D| * |ε| ^ 6 := by
-      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, mul_comm]
-      exact mul_le_mul_of_nonneg_right ((hD _ hmem).trans (le_abs_self D))
-        (pow_nonneg (abs_nonneg ε) 6)
-    have e : X - A = (X - ∑ j ∈ Finset.range 6, b j * w ^ j) +
-        (ε : ℂ) ^ 6 * planeRem b c L M ε := by
-      rw [hT]
-      ring
-    rw [e, hE₀, add_mul]
-    exact (norm_add_le _ _).trans (add_le_add h1 h2)
-  have hAB : ‖A‖ ≤ |B| := (hB _ hmem).trans (le_abs_self B)
-  have hE : 0 ≤ E₀ := by positivity
-  have hXA' : ‖X - A‖ ≤ E₀ :=
+  have hXA' : ‖X - A‖ ≤ E :=
     hXA.trans (mul_le_of_le_one_right hE (pow_le_one₀ (abs_nonneg _) hε1))
-  have hXB : ‖X‖ + ‖A‖ ≤ 2 * |B| + E₀ := by
+  have hXB : ‖X‖ + ‖A‖ ≤ 2 * B + E := by
     linarith [norm_sub_norm_le X A]
   rw [hXq, sq_sub_sq, abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg X) (norm_nonneg A))]
-  calc (‖X‖ + ‖A‖) * |‖X‖ - ‖A‖| ≤ (2 * |B| + E₀) * (E₀ * |ε| ^ 6) :=
+  calc (‖X‖ + ‖A‖) * |‖X‖ - ‖A‖| ≤ (2 * B + E) * (E * |ε| ^ 6) :=
         mul_le_mul hXB ((abs_norm_sub_norm_le X A).trans hXA) (abs_nonneg _) (by positivity)
-    _ = E₀ * (2 * |B| + E₀) * |ε| ^ 6 := by ring
+    _ = E * (2 * B + E) * |ε| ^ 6 := by ring
 
 /-- The integral of the square of the main term in the proof of Lemma 2.4. -/
 private theorem exists_integral_plane_main (q c : ℝ) : ∃ N : Fin 3 → ℝ, ∀ ε : ℝ,

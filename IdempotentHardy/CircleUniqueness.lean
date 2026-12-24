@@ -9,7 +9,6 @@ public import Mathlib
 import TauCeti.Analysis.Complex.Poisson.Integral
 import TauCeti.Analysis.Complex.Radial.Uniqueness
 import TauCeti.Analysis.Fourier.Monomial
-import TauCeti.Analysis.Fourier.Uniqueness
 import TauCeti.MeasureTheory.Function.L1Space.Integrable
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.MeasureTheory.Measure.AddCircle

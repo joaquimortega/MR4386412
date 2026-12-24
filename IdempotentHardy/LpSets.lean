@@ -28,13 +28,6 @@ namespace IdempotentHardy
 
 variable {ι : Type*} [Countable ι] {p : ℝ≥0∞} {Λ : Set (ι →₀ ℤ)}
 
-omit [Countable ι] in
-/-- The components of `monoMap` are monomials. -/
-private theorem coe_monoMap {κ : Type*} (a : κ → ι →₀ ℤ) (z : ι → Circle) (k : κ) :
-    (monoMap a z k : ℂ) = mono (a k) z := by
-  refine (map_finsuppProd Circle.coeHom (a k) fun i n ↦ z i ^ n).trans ?_
-  exact Finsupp.prod_congr fun i _ ↦ Circle.coe_zpow _ _
-
 /-- The norm of `z^β F(Φ z)`, for independent monomials `Φ`, is the norm of `F`. -/
 private theorem eLpNorm_mono_mul_comp_monoMap {κ : Type*} [Countable κ] {a : κ → ι →₀ ℤ}
     (ha : LinearIndependent ℤ a) (β : ι →₀ ℤ) {F : (κ → Circle) → ℂ} (hF : Continuous F)

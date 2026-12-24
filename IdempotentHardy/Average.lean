@@ -19,9 +19,10 @@ subgroup, formula (2.2), and for the Fejér kernels, which give the density of t
 
 `eLpNorm` is infinite for functions that are not a.e. strongly measurable, so the average is first
 shown to be a.e. strongly measurable. In `exists_multiplier_of_trigPoly` the bound `‖w α‖ ≤ C` on
-`S` is only needed for `p = ∞`, and there it is read off from the hypothesis on monomials, with
-`(ENNReal.ofReal C).toReal = max C 0` as constant; the case `p < ∞` uses the hypothesis directly.
-The two operator characterizations share one construction on a subspace of `L^p`.
+`S` is only needed for `p = ∞`, and there it is read off from the hypothesis on monomials
+(`norm_le_of_trigPoly_multiplier`), with `(ENNReal.ofReal C).toReal = max C 0` as constant; the case
+`p < ∞` uses the hypothesis directly. The two operator characterizations share one construction on a
+subspace of `L^p`.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -128,6 +129,7 @@ theorem eLpNorm_average_le (ν : Measure (ι → Circle)) [IsProbabilityMeasure 
   · exact ((hg.comp_measurable (measurable_snd.mul measurable_fst)).eNorm.pow_const
       _).aemeasurable
 
+/-- The average of a function of `L^p`, `p ≥ 1`, is in `L^p`. -/
 theorem memLp_average (ν : Measure (ι → Circle)) [IsProbabilityMeasure ν] (hp : 1 ≤ p)
     {f : (ι → Circle) → ℂ} (hf : MemLp f p (haarT ι)) : MemLp (average ν f) p (haarT ι) :=
   (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2
@@ -414,11 +416,8 @@ theorem exists_trigPoly_tendsto {f : (ι → Circle) → ℂ} (hf : Integrable f
       refine average_ae_eq_trigPoly (ν N) (hqint.sub hf) fun α ↦ ?_
       rw [coeff_sub hqint hf, Finsupp.sub_apply, Pi.sub_apply, coeff_trigPoly, mul_sub, hc]
       rfl
-    have heq : trigPoly (r N) - trigPoly (c N) = trigPoly (r N - c N) := by
-      funext z
-      have := trigPoly_add (r N - c N) (c N) z
-      rw [sub_add_cancel] at this
-      rw [Pi.sub_apply, this, add_sub_cancel_right]
+    have heq : trigPoly (r N) - trigPoly (c N) = trigPoly (r N - c N) :=
+      funext fun z ↦ (trigPoly_sub _ _ z).symm
     rw [heq, ← eLpNorm_congr_ae hav']
     refine (eLpNorm_average_le (ν N) hp (hqint.sub hf).aestronglyMeasurable).trans ?_
     rwa [eLpNorm_sub_comm]
@@ -431,20 +430,17 @@ theorem exists_trigPoly_tendsto {f : (ι → Circle) → ℂ} (hf : Integrable f
   rw [h6, hδdef, ENNReal.mul_div_cancel (by simp) (by simp)]
 
 omit [Countable ι] in
-/-- The coefficients of `multiplier w c`. -/
-private theorem multiplier_apply (w : (ι →₀ ℤ) → ℂ) (c : (ι →₀ ℤ) →₀ ℂ) (α : ι →₀ ℤ) :
+/-- The coefficients of `multiplier w c` are those of `c` multiplied by `w`. -/
+theorem multiplier_apply {ι : Type*} (w : (ι →₀ ℤ) → ℂ) (c : (ι →₀ ℤ) →₀ ℂ) (α : ι →₀ ℤ) :
     multiplier w c α = w α * c α := by
   induction c using Finsupp.induction_linear with
   | zero => simp
-  | add c c' h h' => rw [map_add, Finsupp.add_apply, h, h', Finsupp.add_apply, mul_add]
+  | add f g hf hg => simp only [map_add, Finsupp.add_apply, mul_add, hf, hg]
   | single β a =>
     classical
-    have h : multiplier w (Finsupp.single β a) = Finsupp.single β (w β * a) := by
-      simp [multiplier]
-    rw [h, Finsupp.single_apply, Finsupp.single_apply]
-    split_ifs with hβ
-    · rw [hβ]
-    · rw [mul_zero]
+    simp only [multiplier, Finsupp.lsum_single, LinearMap.smul_apply, Finsupp.lsingle_apply,
+      Finsupp.smul_single, smul_eq_mul, Finsupp.single_apply]
+    split_ifs with h <;> simp [h]
 
 omit [Countable ι] in
 /-- A multiplier does not enlarge the support. -/
@@ -517,11 +513,8 @@ private theorem exists_multiplier_limit {q : ℝ≥0∞} (hq : 1 ≤ q) {S : Set
   have hdiff (M N : ℕ) : eLpNorm (trigPoly (multiplier w (c M)) - trigPoly (multiplier w (c N)))
       q (haarT ι) ≤ K * (eLpNorm (f - trigPoly (c M)) q (haarT ι) +
         eLpNorm (f - trigPoly (c N)) q (haarT ι)) := by
-    have hsub (a b : (ι →₀ ℤ) →₀ ℂ) : trigPoly a - trigPoly b = trigPoly (a - b) := by
-      funext z
-      have := trigPoly_add (a - b) b z
-      rw [sub_add_cancel] at this
-      rw [Pi.sub_apply, this, add_sub_cancel_right]
+    have hsub (a b : (ι →₀ ℤ) →₀ ℂ) : trigPoly a - trigPoly b = trigPoly (a - b) :=
+      funext fun z ↦ (trigPoly_sub a b z).symm
     have hsupp : ((c M - c N).support : Set (ι →₀ ℤ)) ⊆ S := by
       classical
       refine (Finset.coe_subset.2 Finsupp.support_sub).trans ?_
@@ -556,6 +549,28 @@ private theorem exists_multiplier_limit {q : ℝ≥0∞} (hq : 1 ≤ q) {S : Set
   simp only [coeff_trigPoly, multiplier_apply]
   exact (hlim α).const_mul (w α)
 
+/-- A bound of a multiplier in `L^∞` on the polynomials with frequencies in `S` bounds its values
+on `S`, by testing with monomials. -/
+private theorem norm_le_of_trigPoly_multiplier {S : Set (ι →₀ ℤ)} {w : (ι →₀ ℤ) → ℂ} {K : ℝ≥0∞}
+    (hK : K ≠ ∞)
+    (h : ∀ c : (ι →₀ ℤ) →₀ ℂ, (c.support : Set (ι →₀ ℤ)) ⊆ S →
+      eLpNorm (trigPoly (multiplier w c)) ∞ (haarT ι) ≤ K * eLpNorm (trigPoly c) ∞ (haarT ι))
+    {α : ι →₀ ℤ} (hα : α ∈ S) : ‖w α‖ ≤ K.toReal := by
+  have h1 := h (Finsupp.single α 1) (by
+    refine (Finset.coe_subset.2 Finsupp.support_single_subset).trans ?_
+    simpa using hα)
+  have hm : multiplier w (Finsupp.single α 1) = Finsupp.single α (w α) := by simp [multiplier]
+  have hmono : eLpNorm (mono α) ∞ (haarT ι) = 1 := by
+    rw [eLpNorm_congr_norm_ae (g := fun _ ↦ (1 : ℂ)) (continuous_mono α).aestronglyMeasurable
+      aestronglyMeasurable_const (.of_forall fun z ↦ by simp [norm_mono]),
+      eLpNorm_const _ ENNReal.top_ne_zero (IsProbabilityMeasure.ne_zero _)]
+    simp
+  have hs (a : ℂ) : trigPoly (Finsupp.single α a) = a • mono α :=
+    funext fun z ↦ trigPoly_single α a z
+  rw [hm, hs, hs, eLpNorm_const_smul, eLpNorm_const_smul, hmono, eNorm_one, mul_one,
+    mul_one, mul_one] at h1
+  simpa using ENNReal.toReal_mono hK h1
+
 /-- A multiplier that is bounded on the polynomials with frequencies in `S` extends to the functions
 of `L^p` with spectrum in `S`, with the same bound; also for `p = ∞`. -/
 theorem exists_multiplier_of_trigPoly (hp : 1 ≤ p) (S : Set (ι →₀ ℤ)) (w : (ι →₀ ℤ) → ℂ) (C : ℝ)
@@ -585,21 +600,7 @@ theorem exists_multiplier_of_trigPoly (hp : 1 ≤ p) (S : Set (ι →₀ ℤ)) (
     refine (eLpNorm_add_le hp).trans (add_le_add (eLpNorm_sub_comm _ _ _ _).le ?_)
     exact (h _ (hcS N)).trans (mul_le_mul_right (hle N) K)
   -- `p = ∞`: the same polynomials in `L^2`, with Parseval's formula
-  have hw (α : ι →₀ ℤ) (hα : α ∈ S) : ‖w α‖ ≤ K.toReal := by
-    have h1 := h (Finsupp.single α 1) (by
-      refine (Finset.coe_subset.2 Finsupp.support_single_subset).trans ?_
-      simpa using hα)
-    have hm : multiplier w (Finsupp.single α 1) = Finsupp.single α (w α) := by simp [multiplier]
-    have hmono : eLpNorm (mono α) ∞ (haarT ι) = 1 := by
-      rw [eLpNorm_congr_norm_ae (g := fun _ ↦ (1 : ℂ)) (continuous_mono α).aestronglyMeasurable
-        aestronglyMeasurable_const (.of_forall fun z ↦ by simp [norm_mono]),
-        eLpNorm_const _ ENNReal.top_ne_zero (IsProbabilityMeasure.ne_zero _)]
-      simp
-    have hs (a : ℂ) : trigPoly (Finsupp.single α a) = a • mono α :=
-      funext fun z ↦ trigPoly_single α a z
-    rw [hm, hs, hs, eLpNorm_const_smul, eLpNorm_const_smul, hmono, eNorm_one, mul_one,
-      mul_one, mul_one] at h1
-    simpa using ENNReal.toReal_mono hK h1
+  have hw : ∀ α ∈ S, ‖w α‖ ≤ K.toReal := fun α ↦ norm_le_of_trigPoly_multiplier hK h
   have hf2 : MemLp f 2 (haarT ι) := hf.mono_exponent le_top
   obtain ⟨g, hg, hcoeff, htend⟩ := exists_multiplier_limit (q := 2) one_le_two hK
     (fun d hd ↦ by

@@ -12,9 +12,9 @@ public import IdempotentHardy.Duality
 
 ## Implementation notes
 
-NOTEBOOK: the paper (p. 1390–1391) uses one parameter `ε` and an affinely independent subset of `Γ`
-that generates `Λ(Γ)`. Such a set need not exist. Here the frequencies `γ_j - γ₀` get independent
-coefficients `ε ζ_j`, and Fubini's theorem replaces the independence.
+The paper (p. 1390–1391) uses one parameter `ε` and an affinely independent subset of `Γ` that
+generates `Λ(Γ)`. Such a set need not exist (see item 1 of NOTEBOOK.md). Here the frequencies
+`γ_j - γ₀` get independent coefficients `ε ζ_j`, and Fubini's theorem replaces the independence.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -25,26 +25,22 @@ public noncomputable section
 namespace IdempotentHardy
 
 open Finset in
-private lemma choose_eq_prod {K : Type*} [Field K] [CharZero K] (a : K) (n : ℕ) :
+/-- `binom(a, n) = a (a - 1) ⋯ (a - n + 1) / n!`. -/
+private theorem choose_eq_prod {K : Type*} [Field K] [CharZero K] (a : K) (n : ℕ) :
     Ring.choose a n = (n.factorial : K)⁻¹ * ∏ j ∈ range n, (a - j) := by
   rw [Ring.choose_eq_smul, smul_eq_mul, Polynomial.descPochhammer_smeval_eq_ascPochhammer,
     Polynomial.ascPochhammer_smeval_eq_eval, ← descPochhammer_eval_eq_ascPochhammer,
     descPochhammer_eval_eq_prod_range]
 
-private lemma choose_ofReal (a : ℝ) (n : ℕ) :
-    Ring.choose (a : ℂ) n = ((Ring.choose a n : ℝ) : ℂ) := by
-  rw [choose_eq_prod, choose_eq_prod]
-  push_cast
-  rfl
-
-private lemma choose_ne_zero_of_ne_natCast {a : ℝ} (ha : ∀ n : ℕ, a ≠ n) (k : ℕ) :
+/-- `binom(a, k) ≠ 0` if `a` is not a natural number. -/
+private theorem choose_ne_zero_of_ne_natCast {a : ℝ} (ha : ∀ n : ℕ, a ≠ n) (k : ℕ) :
     Ring.choose a k ≠ 0 := by
   rw [choose_eq_prod]
   refine mul_ne_zero (inv_ne_zero (Nat.cast_ne_zero.2 k.factorial_ne_zero))
     (Finset.prod_ne_zero_iff.2 fun j _ ↦ sub_ne_zero.2 (ha j))
 
 /-- `|u|^{q-2} u = u^{q/2} conj(u^{q/2-1})`. -/
-private lemma norm_rpow_mul_eq_cpow (q : ℝ) {u : ℂ} (hu : u ≠ 0) :
+private theorem norm_rpow_mul_eq_cpow (q : ℝ) {u : ℂ} (hu : u ≠ 0) :
     ((‖u‖ ^ (q - 2) : ℝ) : ℂ) * u =
       u ^ ((q / 2 : ℝ) : ℂ) * conj (u ^ ((q / 2 - 1 : ℝ) : ℂ)) := by
   have hn : 0 < ‖u‖ := norm_pos_iff.2 hu
@@ -57,7 +53,7 @@ private lemma norm_rpow_mul_eq_cpow (q : ℝ) {u : ℂ} (hu : u ≠ 0) :
   apply Complex.ext <;> simp <;> ring
 
 /-- Taylor's formula for `(1 + w)^a` at `0`. -/
-private lemma isBigO_one_add_cpow_sub (a : ℝ) (M : ℕ) :
+private theorem isBigO_one_add_cpow_sub (a : ℝ) (M : ℕ) :
     (fun w : ℂ ↦ (1 + w) ^ (a : ℂ) -
         ∑ k ∈ Finset.range (M + 1), ((Ring.choose a k : ℝ) : ℂ) * w ^ k)
       =O[𝓝 0] fun w ↦ ‖w‖ ^ (M + 1) := by
@@ -65,10 +61,10 @@ private lemma isBigO_one_add_cpow_sub (a : ℝ) (M : ℕ) :
     (M + 1)
   refine h.congr_left fun w ↦ ?_
   simp only [zero_add, FormalMultilinearSeries.partialSum, binomialSeries_apply, List.ofFn_const,
-    List.prod_replicate, smul_eq_mul, choose_ofReal]
+    List.prod_replicate, smul_eq_mul, ← Complex.ofRealHom_eq_coe, Ring.map_choose]
 
 /-- The expansion of `|1 + w|^{q-2} (1 + w)` at `0`. -/
-private lemma exists_norm_sub_taylor_le (q : ℝ) (M : ℕ) :
+private theorem exists_norm_sub_taylor_le (q : ℝ) (M : ℕ) :
     ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧ δ ≤ 1 ∧ ∀ w : ℂ, ‖w‖ < δ →
       ‖((‖1 + w‖ ^ (q - 2) : ℝ) : ℂ) * (1 + w) -
         (∑ k ∈ Finset.range (M + 1), ((Ring.choose (q / 2) k : ℝ) : ℂ) * w ^ k) *
@@ -109,12 +105,13 @@ private lemma exists_norm_sub_taylor_le (q : ℝ) (M : ℕ) :
   change _ - A w * conj (B w) = _
   ring
 
-private lemma continuous_sum_coe {d : ℕ} :
+/-- The function `z ↦ ∑ z_j` is continuous on the torus. -/
+private theorem continuous_sum_coe {d : ℕ} :
     Continuous fun z : Fin d → Circle ↦ ∑ j, (z j : ℂ) :=
   continuous_finsetSum _ fun j _ ↦ continuous_subtypeVal.comp (continuous_apply j)
 
 /-- `∫ S^k conj(S)^l conj(z^m)`, for `S = ∑ z_j`, by the multinomial theorem. -/
-private lemma integral_sum_pow {d : ℕ} (m : Fin d →₀ ℤ) (k l : ℕ) :
+private theorem integral_sum_pow {d : ℕ} (m : Fin d →₀ ℤ) (k l : ℕ) :
     ∫ z : Fin d → Circle, (∑ j, (z j : ℂ)) ^ k * conj ((∑ j, (z j : ℂ)) ^ l) * conj (mono m z)
         ∂haarT (Fin d) =
       ∑ α ∈ Finset.piAntidiag Finset.univ k, ∑ β ∈ Finset.piAntidiag Finset.univ l,
@@ -160,7 +157,7 @@ private lemma integral_sum_pow {d : ℕ} (m : Fin d →₀ ℤ) (k l : ℕ) :
   simp only [h0, mul_ite, mul_one, mul_zero]
 
 /-- Only words with at least `m_+` and `m_-` letters contribute to `∫ S^k conj(S)^l conj(z^m)`. -/
-private lemma le_of_mem_piAntidiag {d : ℕ} {m : Fin d →₀ ℤ} {k l : ℕ} {α β : Fin d → ℕ}
+private theorem le_of_mem_piAntidiag {d : ℕ} {m : Fin d →₀ ℤ} {k l : ℕ} {α β : Fin d → ℕ}
     (hα : α ∈ Finset.piAntidiag Finset.univ k) (hβ : β ∈ Finset.piAntidiag Finset.univ l)
     (h : ∀ j, (α j : ℤ) - β j = m j) :
     ∑ j, (m j).toNat ≤ k ∧ ∑ j, (-m j).toNat ≤ l := by
@@ -168,7 +165,8 @@ private lemma le_of_mem_piAntidiag {d : ℕ} {m : Fin d →₀ ℤ} {k l : ℕ} 
   rw [← hα.1, ← hβ.1]
   constructor <;> refine Finset.sum_le_sum fun j _ ↦ ?_ <;> have := h j <;> omega
 
-private lemma integral_sum_pow_eq_zero {d : ℕ} (m : Fin d →₀ ℤ) {k l : ℕ}
+/-- `∫ S^k conj(S)^l conj(z^m) = 0` if `k < m_+` or `l < m_-`, where `S = ∑ z_j`. -/
+private theorem integral_sum_pow_eq_zero {d : ℕ} (m : Fin d →₀ ℤ) {k l : ℕ}
     (h : k < ∑ j, (m j).toNat ∨ l < ∑ j, (-m j).toNat) :
     ∫ z : Fin d → Circle, (∑ j, (z j : ℂ)) ^ k * conj ((∑ j, (z j : ℂ)) ^ l) * conj (mono m z)
         ∂haarT (Fin d) = 0 := by
@@ -177,7 +175,8 @@ private lemma integral_sum_pow_eq_zero {d : ℕ} (m : Fin d →₀ ℤ) {k l : �
   have := le_of_mem_piAntidiag hα hβ hm
   omega
 
-private lemma integral_sum_pow_min {d : ℕ} (m : Fin d →₀ ℤ) :
+/-- The value of `∫ S^k conj(S)^l conj(z^m)` for `k = m_+` and `l = m_-`. -/
+private theorem integral_sum_pow_min {d : ℕ} (m : Fin d →₀ ℤ) :
     let mp := ∑ j, (m j).toNat
     let mm := ∑ j, (-m j).toNat
     ∫ z : Fin d → Circle, (∑ j, (z j : ℂ)) ^ mp * conj ((∑ j, (z j : ℂ)) ^ mm) * conj (mono m z)
@@ -245,7 +244,8 @@ private def taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) (z
     conj (∑ l ∈ Finset.range (M + 1),
       ((Ring.choose (q / 2 - 1) l : ℝ) : ℂ) * ((ε : ℂ) * ∑ j, (z j : ℂ)) ^ l) * conj (mono m z)
 
-private lemma continuous_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
+/-- `taylorFun` is continuous. -/
+private theorem continuous_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
     Continuous (taylorFun q ε M m) := by
   have : Continuous fun z : Fin d → Circle ↦ ∑ j, (z j : ℂ) := continuous_sum_coe
   have hm : Continuous fun z ↦ conj (mono m z) :=
@@ -253,7 +253,8 @@ private lemma continuous_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d �
   unfold taylorFun
   fun_prop
 
-private lemma one_add_mul_sum_ne_zero {d : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε * d < 1)
+/-- `1 + ε ∑ z_j` does not vanish if `0 ≤ ε < 1/d`. -/
+private theorem one_add_mul_sum_ne_zero {d : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε * d < 1)
     (z : Fin d → Circle) : 1 + (ε : ℂ) * ∑ j, (z j : ℂ) ≠ 0 := fun e ↦ by
   have h1 : ‖(ε : ℂ) * ∑ j, (z j : ℂ)‖ ≤ ε * d := by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hε0]
@@ -263,7 +264,8 @@ private lemma one_add_mul_sum_ne_zero {d : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (h�
   rw [← e, norm_neg, norm_one] at h1
   linarith
 
-private lemma continuous_weightFun {d : ℕ} (q : ℝ) {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε * d < 1)
+/-- `weightFun` is continuous if `0 ≤ ε < 1/d`. -/
+private theorem continuous_weightFun {d : ℕ} (q : ℝ) {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε * d < 1)
     (m : Fin d →₀ ℤ) : Continuous (weightFun q ε m) := by
   have : Continuous fun z : Fin d → Circle ↦ ∑ j, (z j : ℂ) := continuous_sum_coe
   have h2 : Continuous fun z : Fin d → Circle ↦ ‖1 + (ε : ℂ) * ∑ j, (z j : ℂ)‖ ^ (q - 2) :=
@@ -276,7 +278,7 @@ private lemma continuous_weightFun {d : ℕ} (q : ℝ) {ε : ℝ} (hε0 : 0 ≤ 
   fun_prop
 
 /-- The integral of `taylorFun`, expanded. -/
-private lemma integral_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
+private theorem integral_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
     ∫ z, taylorFun q ε M m z ∂haarT (Fin d) =
       ∑ k ∈ Finset.range (M + 1), ∑ l ∈ Finset.range (M + 1),
         ((Ring.choose (q / 2) k : ℝ) : ℂ) * ((Ring.choose (q / 2 - 1) l : ℝ) : ℂ) *
@@ -309,7 +311,7 @@ private lemma integral_taylorFun {d : ℕ} (q ε : ℝ) (M : ℕ) (m : Fin d →
   exact Finset.sum_congr rfl fun l _ ↦ integral_const_mul _ _
 
 /-- The limit of the main term of `F(ε) / ε^M`, `M = m_+ + m_-`. -/
-private lemma tendsto_integral_taylorFun {d : ℕ} (q : ℝ) (m : Fin d →₀ ℤ) :
+private theorem tendsto_integral_taylorFun {d : ℕ} (q : ℝ) (m : Fin d →₀ ℤ) :
     let mp := ∑ j, (m j).toNat
     let mm := ∑ j, (-m j).toNat
     Tendsto (fun ε : ℝ ↦
@@ -370,7 +372,7 @@ private lemma tendsto_integral_taylorFun {d : ℕ} (q : ℝ) (m : Fin d →₀ �
   rw [← hval]
   exact hmain
 /-- The Taylor remainder does not contribute to the limit of `F(ε) / ε^M`. -/
-private lemma tendsto_integral_weightFun_sub {d : ℕ} (q : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
+private theorem tendsto_integral_weightFun_sub {d : ℕ} (q : ℝ) (M : ℕ) (m : Fin d →₀ ℤ) :
     Tendsto (fun ε : ℝ ↦ (∫ z, weightFun q ε m z ∂haarT (Fin d)) / (ε : ℂ) ^ M -
       (∫ z, taylorFun q ε M m z ∂haarT (Fin d)) / (ε : ℂ) ^ M) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, δ, hC, hδ, -, hT⟩ := exists_norm_sub_taylor_le q M
@@ -428,7 +430,7 @@ theorem tendsto_integral_div_pow {d : ℕ} (q : ℝ) (m : Fin d →₀ ℤ) :
   exact h.congr fun ε ↦ sub_add_cancel _ _
 
 /-- Lemma 3.1 applied to `f_ζ = z^{γ₀} (1 + ε ∑ ζ_j z^{γ_j - γ₀})`. -/
-private lemma integral_weightFun_monoMap_eq_zero {ι : Type*} [Countable ι] {p : ℝ≥0∞}
+private theorem integral_weightFun_monoMap_eq_zero {ι : Type*} [Countable ι] {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) {Γ : Set (ι →₀ ℤ)} (hΓ : Γ ⊆ cone ι) (h : IsContractiveHp p Γ)
     {l : ι →₀ ℤ} (hl : l ∈ cosetSpan Γ ∩ cone ι) (hlΓ : l ∉ Γ) {n : ℕ} {γ₀ : ι →₀ ℤ}
     (hγ₀ : γ₀ ∈ Γ) {γ : Fin n → ι →₀ ℤ} (hγΓ : ∀ j, γ j ∈ Γ) {m' : Fin n →₀ ℤ}
@@ -438,28 +440,14 @@ private lemma integral_weightFun_monoMap_eq_zero {ι : Type*} [Countable ι] {p 
   set q := p.toReal with hq
   set c : (ι →₀ ℤ) →₀ ℂ := Finsupp.single γ₀ 1 +
     ∑ j, Finsupp.single (γ j) ((ε : ℂ) * ζ j) with hc
-  have hχ : ∀ (j : Fin n) (z : ι → Circle), ((monoMap a z j : Circle) : ℂ) = mono (a j) z := by
-    intro j z
-    have h1 := mono_monoMap a (Finsupp.single j 1) z
-    have h2 : ((Finsupp.single j (1 : ℤ)).sum fun k n ↦ n • a k) = a j := by
-      rw [Finsupp.sum_single_index] <;> simp
-    rw [h2, mono_single, zpow_one] at h1
-    exact h1
   have hf : ∀ z, trigPoly c z =
       mono γ₀ z * (1 + (ε : ℂ) * ∑ j, ((ζ * monoMap a z) j : ℂ)) := by
     intro z
-    have hadd : trigPoly c z = mono γ₀ z + ∑ j, (ε : ℂ) * ζ j * mono (γ j) z := by
-      have h1 : ∀ s : Finset (Fin n), trigPoly (∑ j ∈ s, Finsupp.single (γ j)
-          ((ε : ℂ) * ζ j)) z = ∑ j ∈ s, (ε : ℂ) * ζ j * mono (γ j) z := fun s ↦ by
-        induction s using Finset.cons_induction with
-        | empty => simp [trigPoly]
-        | cons j s hj ih =>
-          rw [Finset.sum_cons, Finset.sum_cons, trigPoly_add, trigPoly_single, ih]
-      rw [hc, trigPoly_add, trigPoly_single, one_mul, h1]
-    rw [hadd, mul_add, mul_one, Finset.mul_sum, Finset.mul_sum]
+    simp only [hc, trigPoly_add, trigPoly_single, trigPoly_sum, one_mul, mul_add, mul_one,
+      Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [Pi.mul_apply, Circle.coe_mul, hχ, show γ j = γ₀ + a j by simp [ha], mono_add]
+    rw [Pi.mul_apply, Circle.coe_mul, coe_monoMap, show γ j = γ₀ + a j by simp [ha], mono_add]
     ring
   have hsupp : (c.support : Set (ι →₀ ℤ)) ⊆ Γ := by
     classical
@@ -497,7 +485,7 @@ private lemma integral_weightFun_monoMap_eq_zero {ι : Type*} [Countable ι] {p 
   simpa [e] using norm_mono m' ζ
 
 /-- `F(ε) = 0` for the exponent `m'` of a point of `(Λ(Γ) ∩ ℕ₀^d) \ Γ`, by Fubini. -/
-private lemma integral_weightFun_eq_zero {ι : Type*} [Countable ι] {p : ℝ≥0∞}
+private theorem integral_weightFun_eq_zero {ι : Type*} [Countable ι] {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) {Γ : Set (ι →₀ ℤ)} (hΓ : Γ ⊆ cone ι) (h : IsContractiveHp p Γ)
     {l : ι →₀ ℤ} (hl : l ∈ cosetSpan Γ ∩ cone ι) (hlΓ : l ∉ Γ) {n : ℕ} {γ₀ : ι →₀ ℤ}
     (hγ₀ : γ₀ ∈ Γ) {γ : Fin n → ι →₀ ℤ} (hγΓ : ∀ j, γ j ∈ Γ) {m' : Fin n →₀ ℤ}

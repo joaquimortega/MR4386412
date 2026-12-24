@@ -18,24 +18,17 @@ public section
 
 namespace IdempotentHardy
 
-private lemma mono_finset_sum {ι κ : Type*} (s : Finset κ) (a : κ → ι →₀ ℤ) (z : ι → Circle) :
-    mono (∑ k ∈ s, a k) z = ∏ k ∈ s, mono (a k) z := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [mono_zero]
-  | insert k s hk ih => rw [Finset.sum_insert hk, Finset.prod_insert hk, mono_add, ih]
-
 /-- The `n`-th power of a polynomial, expanded over the words of length `n` in its frequencies. -/
-private lemma trigPoly_pow {ι : Type*} (c : (ι →₀ ℤ) →₀ ℂ) (n : ℕ) (z : ι → Circle) :
+private theorem trigPoly_pow {ι : Type*} (c : (ι →₀ ℤ) →₀ ℂ) (n : ℕ) (z : ι → Circle) :
     trigPoly c z ^ n = ∑ s ∈ Fintype.piFinset fun _ : Fin n ↦ c.support,
       (∏ i, c (s i)) * mono (∑ i, s i) z := by
   rw [trigPoly, Finsupp.sum, Finset.sum_pow']
   refine Finset.sum_congr rfl fun s _ ↦ ?_
-  rw [Finset.prod_mul_distrib, mono_finset_sum]
+  rw [Finset.prod_mul_distrib, mono_sum]
 
 open Classical in
 /-- The Fourier coefficient of `|f|^{2n} f` at `l`, for a polynomial `f`. -/
-private lemma integral_trigPoly_weight {ι : Type*} [Countable ι] (c : (ι →₀ ℤ) →₀ ℂ) (n : ℕ)
+private theorem integral_trigPoly_weight {ι : Type*} [Countable ι] (c : (ι →₀ ℤ) →₀ ℂ) (n : ℕ)
     (l : ι →₀ ℤ) :
     ∫ z, ((‖trigPoly c z‖ ^ (((2 * (n + 1) : ℝ≥0∞)).toReal - 2) : ℝ) : ℂ) * trigPoly c z *
       conj (mono l z) ∂haarT ι =
