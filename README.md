@@ -15,6 +15,7 @@ All the numbered results of the paper with complete proofs: no `sorry`, no axiom
 | Paper | Lean | File |
 |---|---|---|
 | Theorem 1.1: contractive projection sets for `L^p` | `theorem_1_1`, `IsCoset.isContractiveLp` | `LpSets.lean`, `Sufficiency.lean` |
+| (2.1), translations | `isContractiveLp_translate_iff` | `Sufficiency.lean` |
 | (2.2), Examples 2.1, 2.2 | `coeff_average_annihilatorMeasure`, `example_2_1`, `example_2_2` | `Sufficiency.lean` |
 | Lemmas 2.3, 2.4 and the expansions of the norms | `lemma_2_3`, `lemma_2_4`, `lemma_2_4_top`, `integral_norm_rpow_line`, `integral_norm_rpow_plane` | `Perturbation.lean` |
 | Lemma 2.5, Theorem 1.2 for `p = ∞` | `lemma_2_5`, `eq_cosetSpan_inter_of_top` | `Top.lean` |
@@ -22,7 +23,8 @@ All the numbered results of the paper with complete proofs: no `sorry`, no axiom
 | Lemma 3.1, Shapiro's characterization of orthogonality | `lemma_3_1`, `shapiro` | `Duality.lean` |
 | Theorem 1.2 for `p < ∞` not an even integer | `eq_cosetSpan_inter_of_not_even` | `NotEven.lean` |
 | Theorem 1.3: `P_Γ` is a contraction on `H^{2(n+1)}` iff `E_n(Γ) = Γ` | `theorem_1_3` | `EvenExponent.lean` |
-| (1.1), (3.2), completions, Lemmas 3.2, 3.3 | `mem_nExt_iff`, `nExt_nCompletion`, `lemma_3_2`, `lemma_3_3` | `Extension.lean` |
+| (1.1), (3.2), completions, Lemmas 3.2, 3.3 | `exists_isRep_of_mem`, `mem_nExt_iff`, `nExt_nCompletion`, `lemma_3_2`, `lemma_3_3` | `Extension.lean` |
+| (2.10) is false | `not_affineIndependent_generates` | `Extension.lean` |
 | Lemmas 3.8, 3.9: sets of dimension two | `lemma_3_8`, `lemma_3_9` | `Planar.lean` |
 | Lemmas 3.10, 3.11: sets of full dimension in `ℕ₀²`, `ℕ₀³` | `lemma_3_10`, `lemma_3_11` | `FullDimension.lean` |
 | Examples 3.4–3.7 | `example_3_4`, …, `example_3_7`, `exists_hasDim_of_three_le` | `Examples.lean` |
@@ -30,7 +32,7 @@ All the numbered results of the paper with complete proofs: no `sorry`, no axiom
 | Section 4.2: the Bohr correspondence, Corollary 4.2 | `tendsto_besicovitchMean`, `dirichletNorm_eq`, `corollary_4_2` | `Dirichlet.lean` |
 | `f ≠ 0` a.e. for `f ∈ H^1` (quoted in the paper) | `MemHardy.ae_ne_zero` | `Nonvanishing.lean` |
 
-**All the theorems of the paper are true. Some of its proofs are not correct as printed**: the claim (2.10), that a set of frequencies contains affinely independent generators of its coset, is false, and the proofs of Lemmas 3.8, 3.9 and 3.11 contain false steps. They are repaired here; the new proofs of these lemmas are shorter. See [`NOTEBOOK.md`](NOTEBOOK.md) and the corrected paper in `fixed/`.
+**All the theorems of the paper are true. Some of its proofs are not correct as printed**: the claim (2.10), that a set of frequencies contains affinely independent generators of its coset, is false, and the proofs of Lemmas 3.8–3.11 contain false steps. They are repaired here; Lemmas 3.8, 3.9 and 3.11 have new, shorter proofs. See [`NOTEBOOK.md`](NOTEBOOK.md) and the corrected paper in `fixed/`.
 
 Not formalized: results that the paper quotes and does not use (Helson–Rudin–Cohen, Andô, Douglas, Bayart–Mastyło), Problem 4.1, which is open, and some remarks. The complete list is in [`blueprint/README.md`](blueprint/README.md).
 
