@@ -1,0 +1,25 @@
+# C. Duality (`Top`, `Nonvanishing`, `Duality`, `NotEven`, `EvenExponent`)
+## Top (p. 1387–1389)
+**Lemma 2.5.** `F(z) = d + ∑z_j`, `|F| ≤ 2d` and `F(1) = 2d`. Let `U` be an open neighbourhood of `1` with `Re z^α > 1/2` and `Re(F(z) conj(z^α)) ≥ 1/2` (continuity; at `1` the values are `1` and `2d`). Outside `U`, `|F| ≤ 2d - δ` by compactness, because `|F(z)| = 2d` only at `z = 1`; so `|F - εz^α| ≤ 2d - δ + ε`. In `U`,
+`|F - εz^α|² = |F|² - 2ε Re(F conj z^α) + ε² ≤ 4d² - ε + ε²`. For small `ε > 0` both bounds are `< 2d` uniformly. (The paper does the same with explicit neighbourhoods `|1+z_j| ≥ 2(1-ε)`.)
+**`eq_cosetSpan_inter_of_top`.** If `l ∈ (Λ(Γ) ∩ ℕ₀^d) \ Γ`, take (1.1): `l = γ₀ + ∑_{j=1}^n m_j(γ_j-γ₀)`, `γ_j ∈ Γ` different from each other and from `γ₀`, `n ≥ 1`. The `γ_j` **need not be affinely independent** (NOTEBOOK: (2.10) is false in general). With `w(z) = monoMap (γ_j-γ₀) z`, `g₁ = z^{γ₀}(F(w) - ε w^m)`, `g₂ = z^{γ₀}F(w)`:
+`w^m = z^{l-γ₀}`, so `P_Γ g₁ = g₂`. `‖g₁‖_∞ ≤ ‖F - εz^m‖_∞ < 2n = |g₂(1)| ≤ ‖g₂‖_∞`: contradiction.
+## Nonvanishing
+- Circle: transfer to `UnitAddCircle` with `AddCircle.toCircle` and use `ae_eq_zero_of_fourierCoeff_neg`, copied with attribution from `MR4198688/SchwarzConverse/Vanishing.lean` (lines 1–420) into `IdempotentHardy/CircleUniqueness.lean`.
+- Torus. `E = {f = 0}` (for a measurable representative). Fix `i` and `δ_i(w) = Pi.mulSingle i w`. `(z,w) ↦ z δ_i(w)` maps `m ⊗ m₁` to `m`. For `n ≥ 0`, `h_n(z) = ∫ f(zδ_i(w)) w^{n+1} dw` has coefficients `f̂(β) ∫ w^{β_i+n+1} dw`, which are zero: if `β_i = -(n+1)` then `β ∉ ℕ₀^d`. So `h_n = 0` a.e.; by the theorem on the circle, for a.e. `z` the function `1_E(zδ_i(w))` is a.e. constant in `w`.
+ Hence `(1_E)^(β) = ∫_z z̄^β ∫_w 1_E(zδ_i(w)) w̄^{β_i} = 0` if `β_i ≠ 0`. As `i` is arbitrary, `1_E` is a.e. constant, so `m(E)` is `0` or `1`. (The paper quotes Rudin: `log|f| ∈ L^1`. This proof includes `d = ∞`.)
+## Duality (p. 1389–1390)
+**Shapiro.** `φ = |f|^{p-2}f`, `|φ| = |f|^{p-1}` (a.e. for `p = 1`), so `φ ∈ L^{p'}`.
+(⇐) `‖f‖_p^p = ∫ φ f̄ = ∫ φ conj(f+h) ≤ ‖f‖_p^{p-1}‖f+h‖_p` (Hölder); divide. (⇒) For `h ∈ Y`, `t ∈ ℝ`: `N(t) = ∫|f+th|^p ≥ N(0)`. `N'(0) = p Re∫ φ̄ h`: `hasDerivAt_integral_of_dominated_loc_of_lip`, with `d/dt|_{0}|a+tb|^p = p|a|^{p-2}Re(ā b)` (for `p > 1` also at `a = 0`; for `p = 1` a.e. `a ≠ 0`) and Lipschitz constant
+`p|b|(|a|+|b|)^{p-1}` for `|t| < 1`, integrable by Hölder. So `Re∫φ̄h = 0`; use also `ih ∈ Y`.
+**`isContractiveHp_of_integral_eq_zero`.** By `isContractiveHp_iff_trigPoly` take a polynomial `h`. `Γ = ∅`: trivial. Otherwise `Λ(Γ)` is a coset; by Theorem 1.1 (sufficiency) `‖P_{Λ(Γ)}h‖ ≤ ‖h‖`. `P_{Λ(Γ)}h = f + r`, `f = P_Γ h`, `r` a combination of `z^l`, `l ∈ (Λ(Γ)∩ℕ₀^d)\Γ`; `∫|f|^{p-2}f r̄ = 0`, so `‖f‖ ≤ ‖f+r‖` by (⇐) of Shapiro, which needs no condition for `p = 1`
+(state (⇐) as a private lemma without it).
+**Lemma 3.1**, necessity: `P_Γ(f + cz^l) = f`, so `‖f‖ ≤ ‖f+cz^l‖`; Shapiro with `Y = span{z^l}`. If `p = 1`, `f ≠ 0` a.e. by `MemHardy.ae_ne_zero`, or `f = 0` and there is nothing to prove.
+## NotEven (p. 1390–1391)
+**Limit.** `S = ∑z_j`, `w = εS`, `|w| ≤ εd < 1`. `|1+w|^{q-2}(1+w) = (1+w)^{q/2} conj((1+w)^{q/2-1})`. With `M = m_+ + m_-`, Taylor up to order `M`: product `= ∑_{k,l≤M} binom(q/2,k) binom(q/2-1,l) ε^{k+l} S^k S̄^l + O(ε^{M+1})`. `∫S^k S̄^l conj(z^m)` counts pairs of words with exponents `a`, `b`, `|a| = k`, `|b| = l`, `a - b = m`: then `a ≥ m⁺`, `b ≥ m⁻`, so it is zero
+unless `k ≥ m_+`, `l ≥ m_-`; for `k+l ≤ M` only `k = m_+`, `l = m_-` remains, with value `m_+!/∏m_j⁺! · m_-!/∏m_j⁻!`. (`binom(q/2, m_+) = binom(q/2-1,m_+) + binom(q/2-1,m_+-1)`: this is `c_M` of the paper.)
+**Theorem.** Let `l` be in `(Λ(Γ)∩ℕ₀^d)\Γ` and `γ₀, γ_j, m` as in (1.1). *The paper takes one parameter `ε` and an affinely independent set `{γ_j}` that generates `Λ(Γ)`; such a set need not exist (NOTEBOOK). With independent coefficients the same computation needs no independence:* for `ζ ∈ 𝕋^n` take `f_ζ = z^{γ₀}(1 + ε∑ζ_j z^{γ_j-γ₀})`. By Lemma 3.1
+`∫|f_ζ|^{q-2}f_ζ conj(z^l) dz = 0`. With `χ(z) = monoMap (γ_j-γ₀) z` and `G(ζ) = |1+ε∑ζ_j|^{q-2}(1+ε∑ζ_j) conj(ζ^m)` this is `∫G(ζχ(z)) dz = 0` after multiplying by `conj(ζ^m)`. Integrate in `ζ`, Fubini, invariance: `∫G = 0` for all small `ε`. But `ε^{-M}∫G` tends to a nonzero number: `Ring.choose s k ≠ 0` if `s ∉ ℕ`, and neither `q/2` nor `q/2-1` is in `ℕ`.
+## EvenExponent (p. 1391–1392), `p = 2(n+1)`
+(⇒) Let `l ∈ E_n(Γ)`, `l = ∑s_i - ∑t_i` by (3.2), and suppose `l ∉ Γ`. `Γ₀` = the finite set of the `s_i, t_i`, `f = ∑_{α∈Γ₀}z^α`. `|f|^{2n}f = f^{n+1} f̄^n`, and `∫f^{n+1}f̄^n conj(z^l)` is the number of pairs of maps `(s,t)` with that sum, which is `≥ 1`. This contradicts Lemma 3.1. With `subset_nExt`: `E_n(Γ) = Γ`.
+(⇐) `isContractiveHp_of_integral_eq_zero`: for `f = ∑_{Γ₀}a_γz^γ`, `Γ₀ ⊆ Γ` finite, the frequencies of `f^{n+1}f̄^n` are `∑s_i - ∑t_i`; those in `ℕ₀^d` are in `E_n(Γ) = Γ`, so the integral is `0` for `l ∉ Γ`. Note `(2(n+1)).toReal - 2 = 2n` and `rpow` with a natural exponent.
