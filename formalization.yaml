@@ -1,0 +1,515 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Idempotent Fourier multipliers acting contractively on H^p spaces (Brevig, Ortega-Cerdà, Seip 2021)"
+  description: >-
+    A Lean 4 / Mathlib / Tau Ceti formalization of O. F. Brevig, J. Ortega-Cerdà, K. Seip, "Idempotent Fourier
+    multipliers acting contractively on H^p spaces", Geom. Funct. Anal. 31 (2021), 1377-1413 (MR4386412).
+
+    Proved here: all the numbered results of the paper. The contractive projection sets of L^p of the torus,
+    p different from 2, are the cosets (Theorem 1.1). For which p, d and k every contractive projection set of
+    dimension k for H^p of the d-dimensional torus is the restriction of a coset (Theorem 1.2). The geometric
+    description for p = 2(n+1) (Theorem 1.3). An operator that is bounded on H^p of the infinite-dimensional
+    torus only for p = 2, 4, ..., 2(n+1) (Theorem 1.4), and its version for Dirichlet series (Corollary 4.2).
+    There is no literature hypothesis.
+
+    Not proved here: theorems that the paper quotes and does not use, Problem 4.1, which is open, and some
+    remarks (blueprint/README.md).
+
+    Techniques. The torus is a product of circles over a countable set of variables, so finite and infinite
+    dimension are treated together. Sufficiency in Theorem 1.1 by averages over the annihilator of a subgroup;
+    necessity by expansions of the L^p norms of small perturbations of 1. Theorem 1.2 and Theorem 1.3 by
+    duality (Shapiro's characterization of orthogonality) and by the integer geometry of finite sets of
+    frequencies: descents in triangles, a determinant that grows, Dickson's lemma. The proofs follow the paper
+    except where it is wrong: the proofs of Lemmas 3.8, 3.9 and 3.11 are new.
+
+    The formalization was directed by one of the authors of the paper. NOTEBOOK.md records the corrections,
+    clarifications and simplifications; a corrected version of the paper is
+    fixed/idempotent_multipliers_fixed.pdf.
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Idempotent Fourier multipliers acting contractively on H^p spaces"
+    authors: ["Ole Fredrik Brevig", "Joaquim Ortega-Cerdà", "Kristian Seip"]
+    id: "doi:10.1007/s00039-021-00586-0"
+    type: "article"
+    location: "Sections 1-4"
+    relationship: "formalizes"
+    note: >-
+      The journal version is authoritative except for the errors recorded in NOTEBOOK.md. The same text is
+      arXiv:2103.16186v2.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Lake dependency (commit b1f62893)."
+  - id: "https://github.com/joaquimortega/MR4198688"
+    relationship: "builds-on"
+    note: "The uniqueness theorem on the circle is copied from it (stated in the file)."
+
+classification:
+  arxiv: ["math.FA", "math.CV"]
+  msc2020: ["42B30", "30H10", "42A45", "42B15"]
+
+status:
+  scope: >-
+    Proved: all the numbered results of the paper. About 9100 lines in IdempotentHardy/ (19 files). No
+    sorry, axiom or native_decide; no linter warning with the Mathlib standard set; 65 main theorems checked
+    by lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "IdempotentHardy.isContractiveLp_iff_trigPoly"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveHp_iff_trigPoly"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveLp_iff_operator"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveHp_iff_operator"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.IsContractiveLp.inter_cone"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveLp_two"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveHp_two"
+      file: "IdempotentHardy/Average.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.integral_mono_annihilatorMeasure"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.coeff_average_annihilatorMeasure"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.isContractiveLp_translate_iff"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.IsCoset.isContractiveLp"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_2_1"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_2_2"
+      file: "IdempotentHardy/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_2_3"
+      file: "IdempotentHardy/Perturbation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.integral_norm_rpow_line"
+      file: "IdempotentHardy/Perturbation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.integral_norm_rpow_plane"
+      file: "IdempotentHardy/Perturbation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_2_4"
+      file: "IdempotentHardy/Perturbation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_2_4_top"
+      file: "IdempotentHardy/Perturbation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.theorem_1_1"
+      file: "IdempotentHardy/LpSets.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_isRep_of_mem"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_isCoset_inter_iff"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.not_affineIndependent_generates"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.mem_nExt_iff"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.nExt_one_eq"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.cosetSpan_nExt"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.eq_cosetSpan_inter_iff_iUnion"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.nExt_nCompletion"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.nCompletion_subset_of_nExt_eq"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_2"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_3"
+      file: "IdempotentHardy/Extension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_8"
+      file: "IdempotentHardy/Planar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_9"
+      file: "IdempotentHardy/Planar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_negIndex_lt"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_10"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.nCompletion_one_eq_of_hasDim_two"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_two_extension"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_11"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.nCompletion_two_eq_of_hasDim_three"
+      file: "IdempotentHardy/FullDimension.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_3_4"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_3_5"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_3_6"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.example_3_7"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_hasDim_ne"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_hasDim_two"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_hasDim_three"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_hasDim_of_three_le"
+      file: "IdempotentHardy/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_2_5"
+      file: "IdempotentHardy/Top.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.eq_cosetSpan_inter_of_top"
+      file: "IdempotentHardy/Top.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.MemHardy.ae_ne_zero"
+      file: "IdempotentHardy/Nonvanishing.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.shapiro"
+      file: "IdempotentHardy/Duality.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.lemma_3_1"
+      file: "IdempotentHardy/Duality.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.tendsto_integral_div_pow"
+      file: "IdempotentHardy/NotEven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.eq_cosetSpan_inter_of_not_even"
+      file: "IdempotentHardy/NotEven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.theorem_1_3"
+      file: "IdempotentHardy/EvenExponent.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.theorem_1_2"
+      file: "IdempotentHardy/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.theorem_1_2_infinite"
+      file: "IdempotentHardy/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_contractive_iff"
+      file: "IdempotentHardy/InfiniteTorus.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.exists_blockWeight_large"
+      file: "IdempotentHardy/InfiniteTorus.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.theorem_1_4"
+      file: "IdempotentHardy/InfiniteTorus.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.dense_trigPoly"
+      file: "IdempotentHardy/InfiniteTorus.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.dense_trigPoly_top"
+      file: "IdempotentHardy/InfiniteTorus.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.tendsto_besicovitchMean"
+      file: "IdempotentHardy/Dirichlet.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.dirichletNorm_eq"
+      file: "IdempotentHardy/Dirichlet.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.range_bohrLift"
+      file: "IdempotentHardy/Dirichlet.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "IdempotentHardy.corollary_4_2"
+      file: "IdempotentHardy/Dirichlet.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: design, definitions, statements, proof documents, merging, the corrected paper.
+        Three independent referee agents reviewed definitions, statements and proof documents before the
+        implementation. Each agent worked in its own git worktree with a memory-capped build wrapper; a script
+        checked at every merge that no reviewed statement changed.
+      cost:
+        wall_time: "about 1.5 hours of work"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the reviewed scaffold from the proof documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    The torus is a product of circles over a countable set of variables, with its Haar measure of mass 1. A
+    contractive projection set is defined by the action of the projection on functions of L^p or H^p; the
+    equivalence with an operator of norm at most one is proved. "Densely defined" for p = infinity means
+    bounded approximation almost everywhere, since the polynomials are not dense in norm. The claim (2.10) of
+    the paper is false and is avoided. Lemmas 3.8, 3.9 and 3.11 have new proofs, because the printed ones
+    contain false steps; the one of Lemma 3.10 is corrected. NOTEBOOK.md has the details.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude Opus 5.6 referee agents (reviews/rv1–rv4)"
+  notes: >-
+    The definitions, the statements and the proof documents were reviewed before the implementation, and the
+    final statements and the corrected paper after it. The main
+    statements are checked by lake comparator against the self-contained IdempotentHardyChallenge.lean.
+
+alignment:
+  namespace: "IdempotentHardy"
+  note: "Definitions: IdempotentHardy/Defs.lean. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.

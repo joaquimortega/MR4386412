@@ -3,7 +3,13 @@
 One pass (2026-12-24) by two agents that had not written the proofs, one for `Torus`, `Average`, `CircleUniqueness`, `Nonvanishing`, `Sufficiency`, `Perturbation`, `LpSets`, `Top`, `Duality`, `NotEven`, `EvenExponent`, the other for `Extension`, `Planar`, `FullDimension`, `Examples`, `Main`, `InfiniteTorus`, `Dirichlet`, following `GUIDE_quality.md`. `Defs.lean` was not changed. Of the statements of the tag `scaffold-reviewed` one was changed: `nExt_nCompletion` lost the hypothesis `T ⊆ ℕ₀^d`, which is not needed.
 
 ## Mechanical checks on the final tree
-@CHECKS@
+* `scripts/lbuild IdempotentHardy`: success, no warning (Mathlib standard linter set). The challenge and solution files build too.
+* `#lint in IdempotentHardy` (14 linters): 478 declarations plus 479 generated ones, no error.
+* Axioms of all the constants of `IdempotentHardy/` (958, of which 873 theorems, private and generated ones included): `propext`, `Classical.choice`, `Quot.sound` only.
+* `python3 scripts/check_statements.py scaffold-reviewed .`: no statement changed except the approved one.
+* `scripts/check_constants.sh`: the 155 constants of `IdempotentHardyChallenge.lean` (65 main theorems) are equal to those of the project.
+* `scripts/check_binders.py IdempotentHardy`: nothing to review. `NatBinders`: only indices, dimensions, exponents and integer coefficients.
+* No `sorry`, `axiom`, `native_decide` or `set_option` in `IdempotentHardy/`. 19 files, 9105 lines.
 
 ## Q1. Library duplicates: changed
 * `Continuous.memLp_of_hasCompactSupport` instead of `MemLp.of_bound` and compactness (`InfiniteTorus`, `Dirichlet`); `Ring.map_choose` instead of a lemma on real binomial coefficients; `integral_eq_zero_of_mul_left_eq_neg` for the orthogonality of the monomials; `Measure.haarMeasure_unique` for `Circle.toCircle`.

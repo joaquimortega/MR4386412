@@ -60,7 +60,7 @@ Not formalized: results that the paper quotes and does not use (Helsonâ€“Rudinâ€
 - [comparator](https://github.com/leanprover/comparator) checks the 65 main theorems. `IdempotentHardyChallenge.lean` states them with Mathlib only. See [`comparator/README.md`](comparator/README.md) and the log `comparator/last_run.log`.
 - `lake build` gives no warning in `IdempotentHardy/` (Mathlib standard linter set) and `#lint` finds nothing. See [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 - The axioms of all the theorems of `IdempotentHardy/` are `propext`, `Classical.choice` and `Quot.sound`.
-- `IdempotentHardy/` has @FILES@ files and about @LINES@ lines.
+- `IdempotentHardy/` has 19 files and about 9100 lines.
 
 ## Building
 
