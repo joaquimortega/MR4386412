@@ -25,9 +25,11 @@ variable {ι : Type*} {p : ℝ≥0∞}
 /-- The annihilator `H^⊥ = {z ∈ 𝕋^d : z^α = 1 for every α ∈ H}` of a subgroup `H` of `ℤ^d`. -/
 @[expose] def annihilator (H : AddSubgroup (ι →₀ ℤ)) : Subgroup (ι → Circle) where
   carrier := {z | ∀ α ∈ H, mono α z = 1}
-  mul_mem' := sorry
-  one_mem' := sorry
-  inv_mem' := sorry
+  mul_mem' hz hw α hα := by rw [mono_apply_mul, hz α hα, hw α hα, one_mul]
+  one_mem' α _ := mono_apply_one α
+  inv_mem' {z} hz α hα := by
+    have h := mono_apply_mul α z z⁻¹
+    rwa [mul_inv_cancel, mono_apply_one, hz α hα, one_mul, eq_comm] at h
 
 theorem isClosed_annihilator (H : AddSubgroup (ι →₀ ℤ)) :
     IsClosed (annihilator H : Set (ι → Circle)) := sorry

@@ -8,6 +8,7 @@ module
 public import IdempotentHardy.Defs
 public import IdempotentHardy.Torus
 public import IdempotentHardy.Average
+public import IdempotentHardy.CircleUniqueness
 public import IdempotentHardy.Sufficiency
 public import IdempotentHardy.Perturbation
 public import IdempotentHardy.LpSets

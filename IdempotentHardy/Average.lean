@@ -92,9 +92,22 @@ theorem isContractiveLp_iff_operator [Fact (1 ≤ p)] (Λ : Set (ι →₀ ℤ))
 @[expose] def hardySubmodule (ι : Type*) [Countable ι] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     Submodule ℂ (Lp ℂ p (haarT ι)) where
   carrier := {f | ∀ α ∉ cone ι, coeff f α = 0}
-  add_mem' := sorry
-  zero_mem' := sorry
-  smul_mem' := sorry
+  add_mem' {f g} hf hg α hα := by
+    have hi (f : Lp ℂ p (haarT ι)) : Integrable (fun z ↦ f z * conj (mono α z)) (haarT ι) :=
+      ((Lp.memLp f).integrable Fact.out).mul_bdd (c := 1)
+        (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
+        (.of_forall fun z ↦ by simp [norm_mono])
+    rw [coeff_congr (Lp.coeFn_add f g)]
+    simp only [coeff, Pi.add_apply, add_mul]
+    rw [integral_add (hi f) (hi g)]
+    exact (congrArg₂ _ (hf α hα) (hg α hα)).trans (add_zero 0)
+  zero_mem' α _ := by
+    rw [coeff_congr (Lp.coeFn_zero ℂ p (haarT ι))]
+    simp [coeff]
+  smul_mem' c f hf α hα := by
+    rw [coeff_congr (Lp.coeFn_smul c f)]
+    simp only [coeff, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+    exact (congrArg _ (hf α hα)).trans (mul_zero c)
 
 /-- `Γ` is a contractive projection set for `H^p(𝕋^d)` if and only if there is a linear operator of
 norm at most one on `H^p(𝕋^d)` that acts as `P_Γ` on the Fourier coefficients. -/
