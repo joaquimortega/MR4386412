@@ -130,6 +130,11 @@ theorem mono_mulSingle [DecidableEq ι] (α : ι →₀ ℤ) (i : ι) (w : Circl
   · intro hi
     rw [Finsupp.notMem_support_iff.1 hi, zpow_zero]
 
+/-- A trigonometric polynomial is linear in its coefficients. -/
+theorem trigPoly_eq_linearCombination (c : (ι →₀ ℤ) →₀ ℂ) (z : ι → Circle) :
+    trigPoly c z = Finsupp.linearCombination ℂ (fun α ↦ mono α z) c :=
+  rfl
+
 /-- The difference of two trigonometric polynomials. -/
 theorem trigPoly_sub (c c' : (ι →₀ ℤ) →₀ ℂ) (z : ι → Circle) :
     trigPoly (c - c') z = trigPoly c z - trigPoly c' z := by

@@ -74,13 +74,6 @@ private theorem isContractiveHp_iff_of_nExt {ι : Type*} [Countable ι] {n : ℕ
     push_cast
     exact (theorem_1_3 m hΓ).2 (nExt_eq_self_of_le (by omega) h1)
 
-/-! ### Trigonometric polynomials and multipliers -/
-
-/-- A trigonometric polynomial is linear in its coefficients. -/
-private theorem trigPoly_eq_linearCombination {ι : Type*} (c : (ι →₀ ℤ) →₀ ℂ)
-    (z : ι → Circle) : trigPoly c z = Finsupp.linearCombination ℂ (fun α ↦ mono α z) c :=
-  rfl
-
 /-! ### Products over blocks of variables -/
 
 /-- The variables of `𝕋^∞` in the `j`-th block of `r` variables. -/

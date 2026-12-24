@@ -304,6 +304,7 @@ variable {ι : Type*} {p : ℝ≥0∞}
     have h := mono_apply_mul α z z⁻¹
     rwa [mul_inv_cancel, mono_apply_one, hz α hα, one_mul, eq_comm] at h
 
+/-- The annihilator of a subgroup is closed. -/
 theorem isClosed_annihilator (H : AddSubgroup (ι →₀ ℤ)) :
     IsClosed (annihilator H : Set (ι → Circle)) := by
   have h : (annihilator H : Set (ι → Circle)) = ⋂ α ∈ H, {z | mono α z = 1} := by
@@ -673,6 +674,7 @@ theorem nExt_one_eq :
     nExt 1 Γ = {l | l ∈ cone ι ∧ ∃ α ∈ Γ, ∃ β ∈ Γ, ∃ γ ∈ Γ, l = α + β - γ} := by
   sorry
 
+/-- The extensions of a subset `Γ` of the narrow cone generate the same coset as `Γ`. -/
 theorem cosetSpan_nExt (h : Γ ⊆ cone ι) : cosetSpan (nExt n Γ) = cosetSpan Γ := by
   sorry
 
@@ -681,7 +683,8 @@ theorem eq_cosetSpan_inter_iff_iUnion :
     Γ = cosetSpan Γ ∩ cone ι ↔ Γ = ⋃ n : ℕ, nExt (n + 1) Γ := by
   sorry
 
-theorem nExt_nCompletion (h : T ⊆ cone ι) : nExt n (nCompletion n T) = nCompletion n T := by
+/-- The completion `E_n^∞(T)` is closed under `n`-extensions. -/
+theorem nExt_nCompletion : nExt n (nCompletion n T) = nCompletion n T := by
   sorry
 
 /-- `E_n^∞(T)` is the smallest set `Γ` with `T ⊆ Γ` and `E_n(Γ) = Γ`. -/
@@ -694,7 +697,8 @@ theorem lemma_3_2 (hT : T ⊆ cone ι) (h : HasDim T 1) :
   sorry
 
 /-- **Lemma 3.3.** If there are `α`, `β` in `E_n^∞(T)` such that all the entries of `β - α` are
-positive, then `E_n^∞(T) = E_1^∞(T ∪ {α, β}) = Λ(T) ∩ ℕ₀^d`. -/
+positive, then `E_n^∞(T) = E_1^∞(T ∪ {α, β}) = Λ(T) ∩ ℕ₀^d`.
+For `n = 0` it is false. -/
 theorem lemma_3_3 (hn : 1 ≤ n) (hT : T ⊆ cone ι) {α β : ι →₀ ℤ}
     (hα : α ∈ nCompletion n T) (hβ : β ∈ nCompletion n T) (h : ∀ i, 0 < (β - α) i) :
     nCompletion n T = cosetSpan T ∩ cone ι ∧
@@ -1092,14 +1096,16 @@ public noncomputable section
 
 namespace IdempotentHardy
 
-/-- The set `Γ_n` of the proof of Theorem 1.4: Example 3.4 for `n = 1` and Example 3.6 for `n ≥ 2`
-is a contractive projection set only for `p = 2, 4, …, 2(n+1)`. -/
+/-- There is a set `Γ` with `0 ∉ Γ` that is a contractive projection set if and only if
+`p = 2, 4, …, 2(n+1)`. It is the set `Γ_n` of the proof of Theorem 1.4: the one of Example 3.4 for
+`n = 1` and the one of Example 3.6 for `n ≥ 2`. -/
 theorem exists_contractive_iff {n : ℕ} (hn : 1 ≤ n) : ∃ (r : ℕ) (Γ : Set (Fin r →₀ ℤ)),
     Γ ⊆ cone (Fin r) ∧ 0 ∉ Γ ∧
       ∀ p : ℝ≥0∞, 1 ≤ p → (IsContractiveHp p Γ ↔ ∃ k ∈ Finset.Icc 1 (n + 1), p = 2 * k) := by
   sorry
 
-/-- The lower bound in (4.1): if `Γ` is not a contractive projection set for `H^p(𝕋^r)`, there is
+/-- The lower bound at the end of the proof of Theorem 1.4 (it contains the inequality `≥` of
+(4.1)): if `Γ` is not a contractive projection set for `H^p(𝕋^r)`, there is
 `δ > 0` such that the norm of `T_n` is at least `(1 + δ)^m / m²` for every `m ≥ 1`. -/
 theorem exists_blockWeight_large {r : ℕ} {Γ : Set (Fin r →₀ ℤ)} (h0 : 0 ∉ Γ) {p : ℝ≥0∞}
     (hp : 1 ≤ p) (h : ¬ IsContractiveHp p Γ) : ∃ δ : ℝ, 0 < δ ∧ ∀ m : ℕ, 1 ≤ m →
