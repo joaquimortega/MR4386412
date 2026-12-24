@@ -13,3 +13,10 @@ Embed `Fin 4` (or `Fin 3`, `Fin k`) in `ι` with `Finsupp.embDomain`; the coordi
 - `exists_hasDim_two`: Example 3.4; differences `(3,-3,0)`, `(2,-1,-1)`. `exists_hasDim_three`: Example 3.5; missing `(2,2,2)`.
 - `exists_hasDim_of_three_le`: `N = max(n,3)` and `nExt_mono` (the paper does not say what to do for `n ≤ 2`; the sets for larger `n` serve). `k = 3`: Example 3.6 in the coordinates `e'`; missing `(0,N+1,1,0)`. `k ≥ 4`: `setD N` in the first four coordinates of `e` and the unit vectors `e_4,…,e_{k-1}` (**`k-4` points, not `d-k` as printed**). Closed by (*), with `C` the sum of the coefficients of the
  unit vectors, which are the other coordinates of `l`, hence `≥ 0`. Dimension `k`: the five points of `setD N` are affinely independent (determinant `-(N+1)²`) so their affine span is `ℝ⁴ × 0`, which contains `0` and the first four unit vectors; the differences with the other unit vectors give the rest. Missing: `(0,N+1,1,0)`.
+
+## Implementation notes
+- The description of `E_n` of a finite family (`mem_nExt_range`, `mem_cosetSpan_range`) does not need the family to be injective: it is stated for any family indexed by a finite type.
+- Example 3.7, `C = 0` (`solve_setD_zero`): the cases `k₅ ≥ 1` and `k₅ ≤ -1` were written out as follows. If `k₅ ≥ 1`, then `n(k₁+k₂) ≤ (n+1)(1-k₅) ≤ 0`, the first coordinate and `-n ≤ k₁` give `k₁+k₂ = 0`, hence `k₅ = 1`, and then `k₂ = k₃ = k₄ = 0`. If `k₅ ≤ -1`, then `k₁ = n+1`, `k₅ = -1`,
+  `k₂ = k₃ = 0` and `k₄ ≥ -1`, against `∑k = 1`.
+- The dimension of the sets is computed once on `Fin d` and transported by `Finsupp.embDomain` (`exists_of_missing`). For `setD` the four differences are shown to be linearly independent directly, without the determinant.
+- NOTEBOOK: for `k ≥ 4` the construction adds `k-4` unit vectors, not `d-k` as printed.
