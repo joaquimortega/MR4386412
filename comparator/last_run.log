@@ -1,0 +1,76 @@
+Resolving dependencies
+Building IdempotentHardyChallenge
+⚠ [18399/18401] Replayed IdempotentHardyChallenge
+warning: IdempotentHardyChallenge.lean:425:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:433:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:440:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:447:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:453:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:458:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:462:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:491:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:496:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:502:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:507:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:513:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:523:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:556:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:564:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:571:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:581:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:588:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:620:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:646:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:652:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:659:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:667:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:673:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:678:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:682:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:687:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:691:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:695:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:702:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:731:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:736:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:762:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:771:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:777:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:784:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:791:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:797:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:821:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:826:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:831:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:837:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:845:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:850:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:855:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:861:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:888:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:895:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:921:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:949:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:961:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:991:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1003:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1031:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1063:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1072:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1102:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1110:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1122:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1133:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1140:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1169:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1176:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1181:8: declaration uses `sorry`
+warning: IdempotentHardyChallenge.lean:1188:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, IdempotentHardy.isContractiveLp_iff_trigPoly, IdempotentHardy.isContractiveHp_iff_trigPoly, IdempotentHardy.isContractiveLp_iff_operator, IdempotentHardy.isContractiveHp_iff_operator, IdempotentHardy.IsContractiveLp.inter_cone, IdempotentHardy.isContractiveLp_two, IdempotentHardy.isContractiveHp_two, IdempotentHardy.integral_mono_annihilatorMeasure, IdempotentHardy.coeff_average_annihilatorMeasure, IdempotentHardy.isContractiveLp_translate_iff, IdempotentHardy.IsCoset.isContractiveLp, IdempotentHardy.example_2_1, IdempotentHardy.example_2_2, IdempotentHardy.lemma_2_3, IdempotentHardy.integral_norm_rpow_line, IdempotentHardy.integral_norm_rpow_plane, IdempotentHardy.lemma_2_4, IdempotentHardy.lemma_2_4_top, IdempotentHardy.theorem_1_1, IdempotentHardy.exists_isRep_of_mem, IdempotentHardy.exists_isCoset_inter_iff, IdempotentHardy.not_affineIndependent_generates, IdempotentHardy.mem_nExt_iff, IdempotentHardy.nExt_one_eq, IdempotentHardy.cosetSpan_nExt, IdempotentHardy.eq_cosetSpan_inter_iff_iUnion, IdempotentHardy.nExt_nCompletion, IdempotentHardy.nCompletion_subset_of_nExt_eq, IdempotentHardy.lemma_3_2, IdempotentHardy.lemma_3_3, IdempotentHardy.lemma_3_8, IdempotentHardy.lemma_3_9, IdempotentHardy.exists_negIndex_lt, IdempotentHardy.lemma_3_10, IdempotentHardy.nCompletion_one_eq_of_hasDim_two, IdempotentHardy.exists_two_extension, IdempotentHardy.lemma_3_11, IdempotentHardy.nCompletion_two_eq_of_hasDim_three, IdempotentHardy.example_3_4, IdempotentHardy.example_3_5, IdempotentHardy.example_3_6, IdempotentHardy.example_3_7, IdempotentHardy.exists_hasDim_ne, IdempotentHardy.exists_hasDim_two, IdempotentHardy.exists_hasDim_three, IdempotentHardy.exists_hasDim_of_three_le, IdempotentHardy.lemma_2_5, IdempotentHardy.eq_cosetSpan_inter_of_top, IdempotentHardy.MemHardy.ae_ne_zero, IdempotentHardy.shapiro, IdempotentHardy.lemma_3_1, IdempotentHardy.tendsto_integral_div_pow, IdempotentHardy.eq_cosetSpan_inter_of_not_even, IdempotentHardy.theorem_1_3, IdempotentHardy.theorem_1_2, IdempotentHardy.theorem_1_2_infinite, IdempotentHardy.exists_contractive_iff, IdempotentHardy.exists_blockWeight_large, IdempotentHardy.theorem_1_4, IdempotentHardy.dense_trigPoly, IdempotentHardy.dense_trigPoly_top, IdempotentHardy.tendsto_besicovitchMean, IdempotentHardy.dirichletNorm_eq, IdempotentHardy.range_bohrLift, IdempotentHardy.corollary_4_2, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from IdempotentHardyChallenge
+Building IdempotentHardySolution
+Build completed successfully (18866 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, IdempotentHardy.isContractiveLp_iff_trigPoly, IdempotentHardy.isContractiveHp_iff_trigPoly, IdempotentHardy.isContractiveLp_iff_operator, IdempotentHardy.isContractiveHp_iff_operator, IdempotentHardy.IsContractiveLp.inter_cone, IdempotentHardy.isContractiveLp_two, IdempotentHardy.isContractiveHp_two, IdempotentHardy.integral_mono_annihilatorMeasure, IdempotentHardy.coeff_average_annihilatorMeasure, IdempotentHardy.isContractiveLp_translate_iff, IdempotentHardy.IsCoset.isContractiveLp, IdempotentHardy.example_2_1, IdempotentHardy.example_2_2, IdempotentHardy.lemma_2_3, IdempotentHardy.integral_norm_rpow_line, IdempotentHardy.integral_norm_rpow_plane, IdempotentHardy.lemma_2_4, IdempotentHardy.lemma_2_4_top, IdempotentHardy.theorem_1_1, IdempotentHardy.exists_isRep_of_mem, IdempotentHardy.exists_isCoset_inter_iff, IdempotentHardy.not_affineIndependent_generates, IdempotentHardy.mem_nExt_iff, IdempotentHardy.nExt_one_eq, IdempotentHardy.cosetSpan_nExt, IdempotentHardy.eq_cosetSpan_inter_iff_iUnion, IdempotentHardy.nExt_nCompletion, IdempotentHardy.nCompletion_subset_of_nExt_eq, IdempotentHardy.lemma_3_2, IdempotentHardy.lemma_3_3, IdempotentHardy.lemma_3_8, IdempotentHardy.lemma_3_9, IdempotentHardy.exists_negIndex_lt, IdempotentHardy.lemma_3_10, IdempotentHardy.nCompletion_one_eq_of_hasDim_two, IdempotentHardy.exists_two_extension, IdempotentHardy.lemma_3_11, IdempotentHardy.nCompletion_two_eq_of_hasDim_three, IdempotentHardy.example_3_4, IdempotentHardy.example_3_5, IdempotentHardy.example_3_6, IdempotentHardy.example_3_7, IdempotentHardy.exists_hasDim_ne, IdempotentHardy.exists_hasDim_two, IdempotentHardy.exists_hasDim_three, IdempotentHardy.exists_hasDim_of_three_le, IdempotentHardy.lemma_2_5, IdempotentHardy.eq_cosetSpan_inter_of_top, IdempotentHardy.MemHardy.ae_ne_zero, IdempotentHardy.shapiro, IdempotentHardy.lemma_3_1, IdempotentHardy.tendsto_integral_div_pow, IdempotentHardy.eq_cosetSpan_inter_of_not_even, IdempotentHardy.theorem_1_3, IdempotentHardy.theorem_1_2, IdempotentHardy.theorem_1_2_infinite, IdempotentHardy.exists_contractive_iff, IdempotentHardy.exists_blockWeight_large, IdempotentHardy.theorem_1_4, IdempotentHardy.dense_trigPoly, IdempotentHardy.dense_trigPoly_top, IdempotentHardy.tendsto_besicovitchMean, IdempotentHardy.dirichletNorm_eq, IdempotentHardy.range_bohrLift, IdempotentHardy.corollary_4_2, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from IdempotentHardySolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
