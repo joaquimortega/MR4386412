@@ -11,6 +11,8 @@ different files: they only set how Lean names the auxiliary proofs and computes 
 definitions (a hint for the unfolding, which is not part of their meaning), and add nothing.
 -/
 
+namespace Asymptotics
+end Asymptotics
 namespace Classical
 end Classical
 namespace ComplexConjugate
@@ -240,10 +242,6 @@ namespace IdempotentHardy
 
 variable {ι : Type*} [Countable ι] {p : ℝ≥0∞}
 
-/-- The average `∫ f(ζ z) dν(ζ)` of the translates of `f`. -/
-@[expose] def average (ν : Measure (ι → Circle)) (f : (ι → Circle) → ℂ) (z : ι → Circle) : ℂ :=
-  ∫ ζ, f (ζ * z) ∂ν
-
 /-- `H^p(𝕋^d)` as a subspace of `L^p(𝕋^d)`. -/
 @[expose] def hardySubmodule (ι : Type*) [Countable ι] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     Submodule ℂ (Lp ℂ p (haarT ι)) where
@@ -264,6 +262,10 @@ variable {ι : Type*} [Countable ι] {p : ℝ≥0∞}
     rw [coeff_congr (Lp.coeFn_smul c f)]
     simp only [coeff, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
     exact (congrArg _ (hf α hα)).trans (mul_zero c)
+
+/-- The average `∫ f(ζ z) dν(ζ)` of the translates of `f`. -/
+@[expose] def average (ν : Measure (ι → Circle)) (f : (ι → Circle) → ℂ) (z : ι → Circle) : ℂ :=
+  ∫ ζ, f (ζ * z) ∂ν
 
 end IdempotentHardy
 
@@ -297,7 +299,16 @@ variable {ι : Type*} {p : ℝ≥0∞}
     have h := mono_apply_mul α z z⁻¹
     rwa [mul_inv_cancel, mono_apply_one, hz α hα, one_mul, eq_comm] at h
 
-instance (H : AddSubgroup (ι →₀ ℤ)) : CompactSpace (annihilator H) := sorry
+theorem isClosed_annihilator (H : AddSubgroup (ι →₀ ℤ)) :
+    IsClosed (annihilator H : Set (ι → Circle)) := by
+  have h : (annihilator H : Set (ι → Circle)) = ⋂ α ∈ H, {z | mono α z = 1} := by
+    ext z
+    simp [annihilator]
+  rw [h]
+  exact isClosed_biInter fun α _ ↦ isClosed_eq (continuous_mono α) continuous_const
+
+instance (H : AddSubgroup (ι →₀ ℤ)) : CompactSpace (annihilator H) :=
+  isCompact_iff_compactSpace.mp (isClosed_annihilator H).isCompact
 
 variable [Countable ι]
 
@@ -525,6 +536,8 @@ section
 
 open MeasureTheory Set Filter Topology
 
+open Asymptotics
+
 open scoped ENNReal ComplexConjugate
 
 public noncomputable section
@@ -533,19 +546,19 @@ namespace IdempotentHardy
 
 variable {p : ℝ≥0∞}
 
+/-- The expansion in the proof of Lemma 2.3. -/
+theorem integral_norm_rpow_line {q : ℝ} (hq : q ≠ 0) (c : ℝ) :
+    (fun ε : ℝ ↦ ∫ z : Fin 1 → Circle, ‖(c : ℂ) * ε * conj (z 0 : ℂ) + 1 + ε * (z 0 : ℂ)‖ ^ q
+        ∂haarT (Fin 1) - (1 + (q ^ 2 / 4 * (c + 1 - 2 / q) ^ 2 + q - 1) * ε ^ 2))
+      =O[𝓝 0] fun ε ↦ ε ^ 3 := by
+  sorry
+
 /-- **Lemma 2.3.** With `c_p = 2/p - 1`, for every small `ε > 0`,
 `‖c_p ε z̄ + 1 + ε z‖_p < ‖1 + ε z‖_p`. For `p = ∞` the value of `2 / p.toReal` is `0`. -/
 theorem lemma_2_3 (hp : 1 ≤ p) (hp2 : p ≠ 2) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
     eLpNorm (fun z : Fin 1 → Circle ↦
         ((2 / p.toReal - 1 : ℝ) : ℂ) * ε * conj (z 0 : ℂ) + 1 + ε * (z 0 : ℂ)) p (haarT (Fin 1)) <
       eLpNorm (fun z : Fin 1 → Circle ↦ 1 + ε * (z 0 : ℂ)) p (haarT (Fin 1)) := by
-  sorry
-
-/-- The expansion in the proof of Lemma 2.3. -/
-theorem integral_norm_rpow_line {q : ℝ} (hq : q ≠ 0) (c : ℝ) :
-    (fun ε : ℝ ↦ ∫ z : Fin 1 → Circle, ‖(c : ℂ) * ε * conj (z 0 : ℂ) + 1 + ε * (z 0 : ℂ)‖ ^ q
-        ∂haarT (Fin 1) - (1 + (q ^ 2 / 4 * (c + 1 - 2 / q) ^ 2 + q - 1) * ε ^ 2))
-      =O[𝓝 0] fun ε ↦ ε ^ 3 := by
   sorry
 
 /-- The expansion in the proof of Lemma 2.4. -/
@@ -587,7 +600,7 @@ section
 
 open MeasureTheory Set
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 public noncomputable section
 
@@ -855,7 +868,7 @@ section
 
 open MeasureTheory Set Filter Topology
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 public noncomputable section
 
@@ -889,7 +902,7 @@ section
 
 open MeasureTheory Set
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 public noncomputable section
 
@@ -996,9 +1009,9 @@ run_cmd do
 
 section
 
-open Set
+open MeasureTheory Set
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 public section
 
@@ -1023,11 +1036,15 @@ run_cmd do
 
 section
 
+open Set
+
 open scoped ENNReal
 
 public section
 
 namespace IdempotentHardy
+
+variable {ι : Type*} [Countable ι] {p : ℝ≥0∞} {k : ℕ}
 
 /-- **Theorem 1.2.** Let `1 ≤ p ≤ ∞` and `1 ≤ k ≤ d`.
 (a) If `d = 2` or `k = 1`, then `H^p(𝕋^d)` enjoys the contractive restriction property of dimension
