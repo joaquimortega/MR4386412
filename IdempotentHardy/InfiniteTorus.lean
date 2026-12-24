@@ -448,8 +448,9 @@ private theorem eLpNorm_blockWeight_le {r k : ℕ} {Γ : Set (Fin r →₀ ℤ)}
 
 /-! ### Theorem 1.4 -/
 
-/-- The set `Γ_n` of the proof of Theorem 1.4: Example 3.4 for `n = 1` and Example 3.6 for `n ≥ 2`
-is a contractive projection set only for `p = 2, 4, …, 2(n+1)`. -/
+/-- There is a set `Γ` with `0 ∉ Γ` that is a contractive projection set if and only if
+`p = 2, 4, …, 2(n+1)`. It is the set `Γ_n` of the proof of Theorem 1.4: the one of Example 3.4 for
+`n = 1` and the one of Example 3.6 for `n ≥ 2`. -/
 theorem exists_contractive_iff {n : ℕ} (hn : 1 ≤ n) : ∃ (r : ℕ) (Γ : Set (Fin r →₀ ℤ)),
     Γ ⊆ cone (Fin r) ∧ 0 ∉ Γ ∧
       ∀ p : ℝ≥0∞, 1 ≤ p → (IsContractiveHp p Γ ↔ ∃ k ∈ Finset.Icc 1 (n + 1), p = 2 * k) := by
@@ -479,7 +480,8 @@ theorem exists_contractive_iff {n : ℕ} (hn : 1 ≤ n) : ∃ (r : ℕ) (Γ : Se
     simp [setC, vec, DFunLike.ext_iff, Fin.forall_fin_succ,
       show (n : ℤ) + 1 ≠ 0 by omega, show (0 : ℤ) ≠ n by omega] at this
 
-/-- The lower bound in (4.1): if `Γ` is not a contractive projection set for `H^p(𝕋^r)`, there is
+/-- The lower bound at the end of the proof of Theorem 1.4 (it contains the inequality `≥` of
+(4.1)): if `Γ` is not a contractive projection set for `H^p(𝕋^r)`, there is
 `δ > 0` such that the norm of `T_n` is at least `(1 + δ)^m / m²` for every `m ≥ 1`. -/
 theorem exists_blockWeight_large {r : ℕ} {Γ : Set (Fin r →₀ ℤ)} (h0 : 0 ∉ Γ) {p : ℝ≥0∞}
     (hp : 1 ≤ p) (h : ¬ IsContractiveHp p Γ) : ∃ δ : ℝ, 0 < δ ∧ ∀ m : ℕ, 1 ≤ m →

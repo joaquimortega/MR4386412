@@ -689,7 +689,8 @@ private theorem inter_cone_subset_of_closed (hcl : nExt 1 Γ = Γ) (hT : T ⊆ �
   exact hdown R htop
 
 /-- **Lemma 3.3.** If there are `α`, `β` in `E_n^∞(T)` such that all the entries of `β - α` are
-positive, then `E_n^∞(T) = E_1^∞(T ∪ {α, β}) = Λ(T) ∩ ℕ₀^d`. -/
+positive, then `E_n^∞(T) = E_1^∞(T ∪ {α, β}) = Λ(T) ∩ ℕ₀^d`.
+For `n = 0` it is false. -/
 theorem lemma_3_3 (hn : 1 ≤ n) (hT : T ⊆ cone ι) {α β : ι →₀ ℤ}
     (hα : α ∈ nCompletion n T) (hβ : β ∈ nCompletion n T) (h : ∀ i, 0 < (β - α) i) :
     nCompletion n T = cosetSpan T ∩ cone ι ∧

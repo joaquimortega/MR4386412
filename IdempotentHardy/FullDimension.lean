@@ -16,7 +16,7 @@ public import IdempotentHardy.Extension
   vectors are changed by `2`-extensions as in the paper, but the quantity that improves is the
   determinant `affDet`; Dickson's lemma then gives the translation vector.
 * In `exists_negIndex_lt`, if the two vectors have the same signs the new pair is `(v, u - v)`, see
-  item 16 of NOTEBOOK.md.
+  items 16 and 28 of NOTEBOOK.md.
 * The two finite lists of combinations in `exists_two_extension` are linear arithmetic on twelve
   integers, proved by `omega`.
 -/
