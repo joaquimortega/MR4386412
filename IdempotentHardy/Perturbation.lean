@@ -28,13 +28,13 @@ theorem lemma_2_3 (hp : 1 ≤ p) (hp2 : p ≠ 2) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
       eLpNorm (fun z : Fin 1 → Circle ↦ 1 + ε * (z 0 : ℂ)) p (haarT (Fin 1)) := sorry
 
 /-- The expansion in the proof of Lemma 2.3. -/
-theorem integral_norm_rpow_line {q : ℝ} (hq : 1 ≤ q) (c : ℝ) :
+theorem integral_norm_rpow_line {q : ℝ} (hq : q ≠ 0) (c : ℝ) :
     (fun ε : ℝ ↦ ∫ z : Fin 1 → Circle, ‖(c : ℂ) * ε * conj (z 0 : ℂ) + 1 + ε * (z 0 : ℂ)‖ ^ q
         ∂haarT (Fin 1) - (1 + (q ^ 2 / 4 * (c + 1 - 2 / q) ^ 2 + q - 1) * ε ^ 2))
       =O[𝓝 0] fun ε ↦ ε ^ 3 := sorry
 
 /-- The expansion in the proof of Lemma 2.4. -/
-theorem integral_norm_rpow_plane {q : ℝ} (hq : 1 ≤ q) (c : ℝ) :
+theorem integral_norm_rpow_plane (q c : ℝ) :
     (fun ε : ℝ ↦ ∫ z : Fin 2 → Circle,
         ‖1 + ε * ((z 0 : ℂ) + z 1) + (c : ℂ) * ε ^ 2 * (z 0 * z 1)‖ ^ q ∂haarT (Fin 2) -
           (1 + q ^ 2 / 2 * ε ^ 2 +

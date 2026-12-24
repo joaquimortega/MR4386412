@@ -62,6 +62,10 @@ theorem continuous_monoMap (a : κ → ι →₀ ℤ) : Continuous (monoMap a) :
 theorem mono_monoMap (a : κ → ι →₀ ℤ) (α : κ →₀ ℤ) (z : ι → Circle) :
     mono α (monoMap a z) = mono (α.sum fun k n ↦ n • a k) z := sorry
 
+/-- The trigonometric polynomials are uniformly dense in the continuous functions. -/
+theorem exists_trigPoly_near {F : (ι → Circle) → ℂ} (hF : Continuous F) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c : (ι →₀ ℤ) →₀ ℂ, ∀ z, ‖F z - trigPoly c z‖ < ε := sorry
+
 variable [Countable ι]
 
 instance : IsProbabilityMeasure (haarT ι) := sorry
@@ -79,17 +83,17 @@ theorem integral_mono (α : ι →₀ ℤ) [Decidable (α = 0)] :
 /-- The Fourier coefficients of a trigonometric polynomial are its coefficients. -/
 theorem coeff_trigPoly (c : (ι →₀ ℤ) →₀ ℂ) : coeff (trigPoly c) = c := sorry
 
+/-- Parseval's formula for trigonometric polynomials. -/
+theorem integral_norm_sq_trigPoly (c : (ι →₀ ℤ) →₀ ℂ) :
+    ∫ z, ‖trigPoly c z‖ ^ 2 ∂haarT ι = ∑ α ∈ c.support, ‖c α‖ ^ 2 := sorry
+
 theorem coeff_congr {f g : (ι → Circle) → ℂ} (h : f =ᵐ[haarT ι] g) : coeff f = coeff g := sorry
 
 theorem coeff_sub {f g : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι))
     (hg : Integrable g (haarT ι)) : coeff (f - g) = coeff f - coeff g := sorry
 
-theorem norm_coeff_le {f : (ι → Circle) → ℂ} (hf : Integrable f (haarT ι)) (α : ι →₀ ℤ) :
+theorem norm_coeff_le (f : (ι → Circle) → ℂ) (α : ι →₀ ℤ) :
     ‖coeff f α‖ ≤ ∫ z, ‖f z‖ ∂haarT ι := sorry
-
-/-- The trigonometric polynomials are uniformly dense in the continuous functions. -/
-theorem exists_trigPoly_near {F : (ι → Circle) → ℂ} (hF : Continuous F) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c : (ι →₀ ℤ) →₀ ℂ, ∀ z, ‖F z - trigPoly c z‖ < ε := sorry
 
 /-- A probability measure whose nontrivial Fourier coefficients vanish is the Haar measure. -/
 theorem eq_haarT_of_integral_mono {ν : Measure (ι → Circle)} [IsProbabilityMeasure ν]

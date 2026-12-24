@@ -6,7 +6,7 @@ Source: `literature/10.1007_s00039-021-00586-0.pdf` (authoritative). The TeX (ar
 |---|---|---|
 | `A_torus.md` | `Defs`, `Torus`, `Average` | notation, (2.2) in general form, polynomials are enough |
 | `B_lp.md` | `Sufficiency`, `Perturbation`, `LpSets` | Section 2.1: Theorem 1.1, Lemmas 2.3, 2.4, Examples 2.1, 2.2 |
-| `C_duality.md` | `Top`, `Nonvanishing`, `Duality`, `NotEven`, `EvenExponent` | Lemma 2.5, `p = ∞`, Lemma 3.1, `p` not even, Theorem 1.3 |
+| `C_duality.md` | `Top`, `CircleUniqueness` (vendored from MR4198688), `Nonvanishing`, `Duality`, `NotEven`, `EvenExponent` | Lemma 2.5, `p = ∞`, Lemma 3.1, `p` not even, Theorem 1.3 |
 | `D_extensions.md` | `Extension`, `Planar`, `FullDimension` | (1.1), (3.2), Lemmas 3.2, 3.3, 3.8–3.11 |
 | `E_examples.md` | `Examples` | Examples 3.4–3.7 |
 | `F_main.md` | `Main`, `InfiniteTorus`, `Dirichlet` | Theorems 1.2, 1.4, Section 4, Corollary 4.2 |
@@ -24,5 +24,5 @@ all → Main → (Examples, NotEven, EvenExponent, Top) → InfiniteTorus → Di
 **Quoted results proved here:** the duality of `ℤ^d/Λ` and `Λ^⊥` (for what is used), Shapiro's characterization of orthogonality, `f ≠ 0` a.e. for `f ∈ H^1` (instead of `log|f| ∈ L^1`), density of polynomials, the Bohr correspondence for Dirichlet polynomials.
 No result of the literature is a hypothesis.
 
-**Not formalized** (mentioned in the paper and not used): the theorems of Helson, Rudin and Cohen on bounded projections of `L^1`; the alternative proof of Theorem 1.1 with Andô's theorem and Riesz–Thorin; Douglas' theorem; Bayart–Mastyło; the equality in (4.1) (only `≥` and the
+**Not formalized** (mentioned in the paper and not used): the theorems of Helson, Rudin and Cohen on bounded projections of `L^1`; in Examples 2.1 and 2.2, the description of the annihilators and the remark that these are all the contractive projection sets for `L^p(𝕋)` (only the formulas for the projections are proved); the alternative proof of Theorem 1.1 with Andô's theorem and Riesz–Thorin; Douglas' theorem; Bayart–Mastyło; the equality in (4.1) (only `≥` and the
 contractive case are used); the Bohr correspondence as an isomorphism of the completed spaces (it is proved for the Dirichlet polynomials, on which `ℋ^p` is built); the description of the contractive sets of `ℋ^p`, which the paper omits; the discussion of the local embedding problem; Problem 4.1 (open).

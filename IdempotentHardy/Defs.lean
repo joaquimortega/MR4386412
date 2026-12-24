@@ -112,7 +112,8 @@ def nExt (n : ℕ) (Γ : Set (ι →₀ ℤ)) : Set (ι →₀ ℤ) :=
 /-- The `n`-completion `E_n^∞(T) = ⋃_{k ≥ 1} E_n^k(T)`. -/
 def nCompletion (n : ℕ) (T : Set (ι →₀ ℤ)) : Set (ι →₀ ℤ) := ⋃ k : ℕ, (nExt n)^[k + 1] T
 
-/-- The negativity index `∑_j min(0, min_{u ∈ U} u_j)` of a pair of vectors of `ℤ^d`. -/
+/-- The negativity index `∑_j min(0, min_{u ∈ U} u_j)` of a set `U = {u, v}` of two vectors.
+The paper defines it for `d` vectors of `ℤ^d`; only `d = 2` is used here. -/
 def negIndex [Fintype ι] (u v : ι →₀ ℤ) : ℤ := ∑ j, min 0 (min (u j) (v j))
 
 /-! ### Hardy spaces of Dirichlet series -/
