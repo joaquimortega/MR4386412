@@ -15,7 +15,8 @@ Source: `literature/10.1007_s00039-021-00586-0.pdf` (authoritative). The TeX (ar
 Defs → Torus → Average → Sufficiency → LpSets          Defs → Extension → Planar, FullDimension, Examples
        Torus → Perturbation → LpSets                    Average, Extension → Top
        Torus → Nonvanishing                             Sufficiency, Nonvanishing, Extension → Duality → NotEven, EvenExponent
-all → Main → (Examples, NotEven, EvenExponent, Top) → InfiniteTorus → Dirichlet
+Planar, FullDimension, Examples, NotEven, EvenExponent, Top → Main
+Examples, NotEven, EvenExponent, Top → InfiniteTorus → Dirichlet
 ```
 
 **Conventions.** The torus is `ι → Circle` with `ι` countable: `ι = Fin d` is `𝕋^d`, `ι = ℕ` is `𝕋^∞`. So the results "for `d = ∞`" of Section 4.1 are the same theorems. Frequencies are `ι →₀ ℤ`. `P_Λ` is described by its action on functions
@@ -25,4 +26,4 @@ all → Main → (Examples, NotEven, EvenExponent, Top) → InfiniteTorus → Di
 No result of the literature is a hypothesis.
 
 **Not formalized** (mentioned in the paper and not used): the theorems of Helson, Rudin and Cohen on bounded projections of `L^1`; in Examples 2.1 and 2.2, the description of the annihilators and the remark that these are all the contractive projection sets for `L^p(𝕋)` (only the formulas for the projections are proved); the alternative proof of Theorem 1.1 with Andô's theorem and Riesz–Thorin; Douglas' theorem; Bayart–Mastyło; the equality in (4.1) (only `≥` and the
-contractive case are used); the Bohr correspondence as an isomorphism of the completed spaces (it is proved for the Dirichlet polynomials, on which `ℋ^p` is built); the description of the contractive sets of `ℋ^p`, which the paper omits; the discussion of the local embedding problem; Problem 4.1 (open).
+contractive case are used); the Bohr correspondence as an isomorphism of the completed spaces (it is proved for the Dirichlet polynomials, on which `ℋ^p` is built); the description of the contractive sets of `ℋ^p`, which the paper omits; the discussion of the local embedding problem; Problem 4.1 (open); sets of infinite dimension in `𝕋^∞` (Theorem 1.2 for `d = ∞` is proved for every finite `k`); the formula of p. 1410 for the projection on `{Ω(n) = m}`; the isomorphism `(ℚ₊,×) ≅ ℤ^(∞)` (only `ℕ → ℕ₀^(∞)`, in `range_bohrLift`).

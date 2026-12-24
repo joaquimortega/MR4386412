@@ -18,8 +18,8 @@ O. F. Brevig, J. Ortega-Cerdà, K. Seip, *Idempotent Fourier multipliers acting 
 7. p. 1385, necessity in Theorem 1.1: it says `1 ≤ p < ∞`; `p = ∞` is proved in the same way with (2.6).
 8. p. 1387: "Is it therefore possible" → "It is therefore possible"; p. 1386: `ℕ₀³` → `ℕ₀^d` in the triangular reflection.
 9. p. 1388, Lemma 2.5: `d ≥ 1`; "is equal to `2d-ε`" → "is at most"; `|1+z_j| ≥ (2-ε)` → `2(1-ε)`; `sin ϑ_j` → `sin θ_j`; in the second line of the expansion `-ε sin θ_j sin ϑ` → `+ sin θ_j sin ϑ`; in (2.12) and the line before, the condition is for all `j`.
-10. p. 1389, (3.1): for `p < 2` the integrand is `0` where `f = 0`.
-11. p. 1392, proof of Theorem 1.3: "strictly positive coefficients … the only possible `λ`" are those of `E_n(Γ)`, for all finite `Γ₀`.
+10. p. 1389, (3.1): for `p < 2` the integrand is `0` where `f = 0`; and for `p = 1`, `log|f| ∈ L^1` needs `f ≢ 0` (for `f = 0`, (3.1) is trivial).
+11. p. 1392, proof of Theorem 1.3 (clarification): `Γ₀` must be chosen. If `λ ∈ E_n(Γ)∖Γ`, take `Γ₀` finite containing the points of a representation of `λ` of cost `≤ n`; then the integral in (3.1) is positive.
 12. p. 1394, after Example 3.4: "for `3 ≤ j ≤ d`" → `4 ≤ j ≤ d`.
 13. p. 1394–1395, Example 3.6: `α+v₁ = (n+1,0,1,0)`; `α = (n,1,0,1)`; `α+v₂ = (0,0,n+1,0)`; `ℕ₀³` → `ℕ₀⁴`; "`j₁+j₂ = n+1` and `j₃ = -1`" → "`j₁+j₃ = -(n+1)` and `j₂ = 1`".
 14. p. 1396, Examples 3.6, 3.7: they need `n ≥ 2` and `n ≥ 3`, but part (c) of Theorem 1.2 needs `p = 4` and `p = 6` too. As `E_n(Γ) ⊆ E_{n+1}(Γ)`, the sets for larger `n` serve. (For `n = 2` Example 3.7 is false: `(6,0,0,0) ∈ E_2(Γ_2)`.)
@@ -28,14 +28,16 @@ O. F. Brevig, J. Ortega-Cerdà, K. Seip, *Idempotent Fourier multipliers acting 
 17. p. 1404, Lemma 3.11, (ii): the inequality is reversed (the index has to increase).
 18. p. 1406, Case 4: the right-hand side is `α+v₂+v₃`; the reason is `α+v₁+v₂+v₃ = (α+v₁)+(α+v₂)+(α+v₃)-2α`. Case 5: "add `v_i` to `v_i`". p. 1407, Case 6: "`v_{2,3}` is maximal in the first column" → `v_{2,1}`; Case 7: "`v_{2,1}` is minimal in the third column" → `v_{2,3}`.
 19. p. 1408: "`p ≠ 2n`, for `1 ≤ k ≤ n+1`" → `p ≠ 2k`.
-20. **p. 1381 and 1408, Theorem 1.4 for `p = ∞`.** The union of the `H^∞(𝕋^d)`, `d < ∞`, is not dense in `H^∞(𝕋^∞)` for the norm. Let `u_k` be the singular inner function `exp(-ε_k(1+w)/(1-w))`, `∑ε_k < ∞`, and `f(z) = ∏u_k(z_k)`. If `g` depends on the first `d` variables, then `|f-g| = |∏_{k>d}u_k(z_k) - g/∏_{k≤d}u_k|`, and the product
- has essential range the whole circle and is independent of the other term, so `‖f-g‖_∞ ≥ 1`. For `p = ∞` "densely defined" must be understood in the weak-* sense (`dense_trigPoly_top`). (This example is not formalized.)
+20. **p. 1381 and 1408, Theorem 1.4 for `p = ∞`.** The union of the `H^∞(𝕋^d)`, `d < ∞`, is not dense in `H^∞(𝕋^∞)` for the norm. Let `u_k` be the singular inner function `exp(-ε_k(1+w)/(1-w))`, `∑ε_k < ∞`, and `f(z) = ∏u_k(z_k)`; the product converges in `L²`, since the partial products satisfy `‖f_n-f_m‖₂² = 2-2exp(-∑_{m<k≤n}ε_k)`. On the circle `u_k(e^{iθ}) = exp(-iε_k cot(θ/2))` takes all the values of modulus one. If `g` depends on the first `d` variables, then `|f-g| = |∏_{k>d}u_k(z_k) - g/∏_{k≤d}u_k|`, and the product
+ has essential range the whole circle and is independent of the other term, so `‖f-g‖_∞ ≥ 1`. For `p = ∞` "densely defined" must be understood in the weak-* sense (`dense_trigPoly_top`). The same holds for `ℋ^∞` in Corollary 4.2 (p. 1410). (This example is not formalized.)
 
 21. **p. 1378, theorem of Helson and Rudin (quoted, not used).** "`P_Λ` is bounded on `L^1(𝕋^d)` iff `Λ` is a finite union of cosets" is false as printed: for `Λ = ℤ∖{0}`, `P_Λf = f - f̂(0)` is bounded, but `Λ` is not a finite union of cosets (if `K` is a common multiple of the moduli of the infinite ones, their union is `K`-periodic and omits `0`, so it omits `Kℤ`, and finitely many points do not cover `Kℤ∖{0}`). The right class is the *coset ring*: finite unions, intersections and complements of cosets.
 22. p. 1383, theorem of Douglas (quoted, not used): "any projection" → "any contractive projection". `f̂(0)+f̂(1)z` is a bounded projection of `L^1(𝕋)` that fixes the constants and is not a conditional expectation.
 23. p. 1382, last display: the factor is `μ(Λ^⊥)`, not its power `1/p`; harmless, because `μ` is normalized.
 24. p. 1377–1378: for `p = ∞` the polynomials are not dense in norm, already for `d = 1`. "Contractive" means that the multiplier `1_Λ` maps `L^∞` to `L^∞` with norm at most one; this is equivalent to contractivity on the polynomials (`isContractiveLp_iff_trigPoly`).
 25. p. 1387: "every 1-extension is a linear reflection or a triangular reflection" is not literally true for affinely dependent points: `3 = 0+4-1` for `Γ = {0,1,4}`. It has to be reached with several linear reflections. Not used.
+
+26. p. 1409: "This representations associates" → "This representation associates"; "contractive project sets" → "contractive projection sets".
 
 ## C. Simplifications
 1. **Lemma 3.8.** If `β = (1+u+v)a - ub - vc` (`a` in the triangle `β,b,c`): for `u > v` replace `(a,b)` by `(2a-b,a)`, which gives `(u-v-1, v)`; for `u = v` go from `a` to `β` with steps `2a-b-c`, the only place where a `2`-extension is needed. This replaces two pages (p. 1398–1401). The same recursion with a triangle of minimal area proves Lemma 3.9.
