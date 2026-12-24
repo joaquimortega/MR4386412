@@ -17,3 +17,8 @@ Prove one lemma for a general countable `ι` and embeddings; both theorems are i
 - `p = ∞`: `sup_{Re s>0}|f(s)| ≤ ‖Bf‖_∞`: `n^{-s}` is a completely multiplicative function with values `|·| ≤ 1` at the primes, and a polynomial is bounded on the closed polydisc by its supremum on the torus (`MR2811605/BohnenblustHille/BohrCorrespondence.lean`, `Polydisc.lean`). `≥`: by the previous item the flow is dense (a nonempty open set has positive measure), and `f(it) = lim f(σ+it)`.
 - `range_bohrLift`: `primeIndex` is a bijection of `ℕ+` onto the cone.
 - **Corollary 4.2**: `T a (n) = w(α(n)) a(n)`; `bohrLift (T a) = multiplier w (bohrLift a)`; Theorem 1.4 and `dirichletNorm_eq`.
+## Implementation notes
+- Theorem 1.2: the lemmas are for a general countable `ι` with embeddings `Fin k ↪ ι`, `Fin 4 ↪ ι`; both theorems are instances.
+- Theorem 1.4, independence of the blocks: instead of `measurePreserving_monoMap`, `haarT_eq_pi` and currying, the map `z ↦ (block_j z)_j` is a continuous surjective group homomorphism, so it maps the Haar measure to the Haar measure, which is the product measure.
+- Theorem 1.4, `r ≥ 1` is not needed separately: the hypothesis that `Γ` is not contractive suffices.
+- `p = ∞` in `dirichletNorm_eq`: `sup ≤ ‖Bf‖_∞` uses the maximum principle on the polydisc (the key step of `supNorm_le_of_forall_torus`, adapted from MR2811605 `Polydisc.lean`) for an `MvPolynomial`. For `≥`, instead of the density of the flow, the equidistribution is applied to `max(|Bf| - S, 0)`, which vanishes on the flow; hence it vanishes a.e.
