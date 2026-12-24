@@ -96,7 +96,7 @@ theorem lemma_3_2 (hT : T ⊆ cone ι) (h : HasDim T 1) :
 
 /-- **Lemma 3.3.** If there are `α`, `β` in `E_n^∞(T)` such that all the entries of `β - α` are
 positive, then `E_n^∞(T) = E_1^∞(T ∪ {α, β}) = Λ(T) ∩ ℕ₀^d`. -/
-theorem lemma_3_3 [Finite ι] (hn : 1 ≤ n) (hT : T ⊆ cone ι) {α β : ι →₀ ℤ}
+theorem lemma_3_3 (hn : 1 ≤ n) (hT : T ⊆ cone ι) {α β : ι →₀ ℤ}
     (hα : α ∈ nCompletion n T) (hβ : β ∈ nCompletion n T) (h : ∀ i, 0 < (β - α) i) :
     nCompletion n T = cosetSpan T ∩ cone ι ∧
       nCompletion 1 (T ∪ {α, β}) = cosetSpan T ∩ cone ι := sorry
