@@ -72,11 +72,11 @@ private theorem isContractiveHp_iff_of_nExt {ι : Type*} [Countable ι] {n : ℕ
     rw [Finset.mem_Icc] at hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     push_cast
-    refine (theorem_1_3 m hΓ).2 (Subset.antisymm ?_ (subset_nExt hΓ))
-    exact (nExt_mono (by omega) subset_rfl).trans h1.le
+    exact (theorem_1_3 m hΓ).2 (nExt_eq_self_of_le (by omega) h1)
 
 /-! ### Trigonometric polynomials and multipliers -/
 
+/-- A trigonometric polynomial is linear in its coefficients. -/
 private theorem trigPoly_eq_linearCombination {ι : Type*} (c : (ι →₀ ℤ) →₀ ℂ)
     (z : ι → Circle) : trigPoly c z = Finsupp.linearCombination ℂ (fun α ↦ mono α z) c :=
   rfl
@@ -102,6 +102,7 @@ private def blockMap (r j : ℕ) (z : ℕ → Circle) : Fin r → Circle := fun 
 private def blockEmb (r j : ℕ) (α : Fin r →₀ ℤ) : ℕ →₀ ℤ :=
   α.mapDomain fun i : Fin r ↦ r * j + (i : ℕ)
 
+/-- The variables of different blocks are different. -/
 private theorem blockVar_injective (r : ℕ) {m : ℕ} {J : Fin m → ℕ} (hJ : J.Injective) :
     Function.Injective fun x : Fin m × Fin r ↦ r * J x.1 + x.2 := by
   rintro ⟨i, a⟩ ⟨i', a'⟩ h
@@ -115,6 +116,7 @@ private theorem blockVar_injective (r : ℕ) {m : ℕ} {J : Fin m → ℕ} (hJ :
   simp only [Prod.mk.injEq, Fin.mk.injEq] at h''
   rw [hJ h''.1, h''.2]
 
+/-- The entries of a frequency placed in the block `j'`, read in the block `j`. -/
 private theorem blockEmb_apply {r j j' : ℕ} (α : Fin r →₀ ℤ) (i : Fin r) :
     blockEmb r j' α (r * j + i) = if j' = j then α i else 0 := by
   have hinj := blockVar_injective r (m := 2) (J := ![j, j'])
@@ -129,6 +131,7 @@ private theorem blockEmb_apply {r j j' : ℕ} (α : Fin r →₀ ℤ) (i : Fin r
     have := @hinj hJ (1, a) (0, i) (by simpa using ha)
     simp at this
 
+/-- A monomial placed in the `j`-th block is the monomial in the variables of that block. -/
 private theorem mono_blockEmb {r j : ℕ} (α : Fin r →₀ ℤ) (z : ℕ → Circle) :
     mono (blockEmb r j α) z = mono α (blockMap r j z) := by
   rw [mono, blockEmb, Finsupp.prod_mapDomain_index]
@@ -188,10 +191,6 @@ private theorem eLpNorm_prod_blocks {r m : ℕ} {J : Fin m → ℕ} (hJ : J.Inje
       simp [hz', eNorm_eq_nnNorm]
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 ht
-  have hmem : ∀ {κ : Type} [Countable κ] {G : (κ → Circle) → ℂ}, Continuous G →
-      MemLp G p (haarT κ) := fun hG' ↦ by
-    obtain ⟨M, hM⟩ := (isCompact_range hG').isBounded.exists_norm_le
-    exact MemLp.of_bound hG'.aestronglyMeasurable M (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)
   have hint : ∫ z, ‖∏ i, F (blockMap r (J i) z)‖ ^ p.toReal ∂haarT ℕ =
       (∫ w, ‖F w‖ ^ p.toReal ∂haarT (Fin r)) ^ m := by
     have hcont : Continuous fun w : Fin m → Fin r → Circle ↦ ‖∏ i, F (w i)‖ ^ p.toReal :=
@@ -202,8 +201,8 @@ private theorem eLpNorm_prod_blocks {r m : ℕ} {J : Fin m → ℕ} (hJ : J.Inje
     rw [integral_fintype_prod_eq_pow (ι := Fin m) fun w ↦ ‖F w‖ ^ p.toReal, Fintype.card_fin]
   have h0 : 0 ≤ ∫ w, ‖F w‖ ^ p.toReal ∂haarT (Fin r) :=
     integral_nonneg fun _ ↦ by positivity
-  rw [(hmem hcomp).eLpNorm_eq_integral_rpow_norm hp0 ht,
-    (hmem hF).eLpNorm_eq_integral_rpow_norm hp0 ht, hint,
+  rw [(hcomp.memLp_of_hasCompactSupport (.of_compactSpace _)).eLpNorm_eq_integral_rpow_norm hp0 ht,
+    (hF.memLp_of_hasCompactSupport (.of_compactSpace _)).eLpNorm_eq_integral_rpow_norm hp0 ht, hint,
     ← ENNReal.ofReal_pow (by positivity), Real.rpow_pow_comm h0]
 
 /-- The polynomial `∏_i q(z_{block J i})`. -/
@@ -211,6 +210,7 @@ private def blockProd {r m : ℕ} (J : Fin m → ℕ) (q : (Fin r →₀ ℤ) �
   ∑ f ∈ Fintype.piFinset fun _ : Fin m ↦ q.support,
     Finsupp.single (∑ i, blockEmb r (J i) (f i)) (∏ i, q (f i))
 
+/-- A multiplier applied to the product of copies of `q`, expanded monomial by monomial. -/
 private theorem trigPoly_multiplier_blockProd {r m : ℕ} (J : Fin m → ℕ)
     (q : (Fin r →₀ ℤ) →₀ ℂ) (u : (ℕ →₀ ℤ) → ℂ) (z : ℕ → Circle) :
     trigPoly (multiplier u (blockProd J q)) z =
@@ -227,6 +227,7 @@ private theorem trigPoly_multiplier_blockProd {r m : ℕ} (J : Fin m → ℕ)
     Finsupp.smul_single, smul_eq_mul, Finsupp.linearCombination_single]
   rw [hmono, Finset.prod_mul_distrib, mul_assoc]
 
+/-- `blockProd J q` is the product of the copies of `q` in the blocks `J i`. -/
 private theorem trigPoly_blockProd {r m : ℕ} (J : Fin m → ℕ) (q : (Fin r →₀ ℤ) →₀ ℂ)
     (z : ℕ → Circle) : trigPoly (blockProd J q) z = ∏ i, trigPoly q (blockMap r (J i) z) := by
   have h1 : multiplier (fun _ ↦ 1) (blockProd J q) = blockProd J q := by
@@ -237,6 +238,7 @@ private theorem trigPoly_blockProd {r m : ℕ} (J : Fin m → ℕ) (q : (Fin r �
   exact (Finset.prod_univ_sum (fun _ : Fin m ↦ q.support)
     fun i α ↦ q α * mono α (blockMap r (J i) z)).symm
 
+/-- If the frequencies of `q` are in the narrow cone, so are those of `blockProd J q`. -/
 private theorem support_blockProd_subset {r m : ℕ} (J : Fin m → ℕ) {q : (Fin r →₀ ℤ) →₀ ℂ}
     (hq : (q.support : Set (Fin r →₀ ℤ)) ⊆ cone (Fin r)) :
     ((blockProd J q).support : Set (ℕ →₀ ℤ)) ⊆ cone ℕ := by
@@ -329,6 +331,8 @@ private theorem blockWeight_sum_blockEmb {r m : ℕ} {Γ : Set (Fin r →₀ ℤ
   · intro m' hm'
     exact ite_eq_right (hout _ (by omega) (by omega))
 
+/-- `T_n` applied to the product of copies of `q` in the blocks of `blockSet Γ m` is `m^{-2}` times
+the product of the copies of `P_Γ q`. -/
 private theorem trigPoly_blockWeight_blockProd {r m : ℕ} {Γ : Set (Fin r →₀ ℤ)} (h0 : 0 ∉ Γ)
     (hm : 1 ≤ m) (q : (Fin r →₀ ℤ) →₀ ℂ) [DecidablePred (· ∈ Γ)] (z : ℕ → Circle) :
     trigPoly (multiplier (blockWeight Γ) (blockProd (fun i : Fin m ↦ m * (m - 1) / 2 + i) q)) z =
@@ -487,10 +491,8 @@ theorem exists_blockWeight_large {r : ℕ} {Γ : Set (Fin r →₀ ℤ)} (h0 : 0
   rw [isContractiveHp_iff_trigPoly hp] at h
   push Not at h
   obtain ⟨q, hq, hlt⟩ := h
-  have hfin : ∀ q : (Fin r →₀ ℤ) →₀ ℂ, eLpNorm (trigPoly q) p (haarT (Fin r)) ≠ ∞ := fun q ↦ by
-    obtain ⟨M, hM⟩ := (isCompact_range (continuous_trigPoly q)).isBounded.exists_norm_le
-    exact (MemLp.of_bound (continuous_trigPoly q).aestronglyMeasurable M
-      (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)).eLpNorm_ne_top
+  have hfin : ∀ q : (Fin r →₀ ℤ) →₀ ℂ, eLpNorm (trigPoly q) p (haarT (Fin r)) ≠ ∞ := fun q ↦
+    ((continuous_trigPoly q).memLp_of_hasCompactSupport (.of_compactSpace _)).eLpNorm_ne_top
   set a := eLpNorm (trigPoly q) p (haarT (Fin r))
   set b := eLpNorm (trigPoly (q.filter (· ∈ Γ))) p (haarT (Fin r)) with hb
   have ha0 : a ≠ 0 := by
@@ -562,10 +564,8 @@ theorem theorem_1_4 {n : ℕ} (hn : 1 ≤ n) : ∃ w : (ℕ →₀ ℤ) → ℂ,
       (show (0 : ℝ) < (max C 1)⁻¹ by positivity)).and (eventually_ge_atTop 1)).exists
     obtain ⟨c, hc, hpos, hle⟩ := h m hm1
     refine ⟨c, hc, lt_of_lt_of_le ?_ hle⟩
-    have hfin : eLpNorm (trigPoly c) p (haarT ℕ) ≠ ∞ := by
-      obtain ⟨M, hM⟩ := (isCompact_range (continuous_trigPoly c)).isBounded.exists_norm_le
-      exact (MemLp.of_bound (continuous_trigPoly c).aestronglyMeasurable M
-        (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)).eLpNorm_ne_top
+    have hfin : eLpNorm (trigPoly c) p (haarT ℕ) ≠ ∞ :=
+      ((continuous_trigPoly c).memLp_of_hasCompactSupport (.of_compactSpace _)).eLpNorm_ne_top
     have : (0 : ℝ) < m := by exact_mod_cast hm1
     have hC : C < (1 + δ) ^ m / m ^ 2 := by
       refine (le_max_left C 1).trans_lt ?_

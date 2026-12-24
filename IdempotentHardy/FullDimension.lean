@@ -12,12 +12,11 @@ public import IdempotentHardy.Extension
 
 ## Implementation notes
 
-* Lemma 3.11 does not follow the seven cases of the paper (NOTEBOOK: in Case 5 the index need not
-  increase, and it is not shown that the iterations stop). The vectors are changed by
-  `2`-extensions as in the paper, but the quantity that improves is the determinant `affDet`;
-  Dickson's lemma then gives the translation vector.
-* In `exists_negIndex_lt`, if the two vectors have the same signs the new pair is `(v, u - v)`
-  (NOTEBOOK: the paper takes `(v₁, v₁ - v₂)`, which has the same negativity index).
+* Lemma 3.11 does not follow the seven cases of the paper (see items 4 and C.2 of NOTEBOOK.md). The
+  vectors are changed by `2`-extensions as in the paper, but the quantity that improves is the
+  determinant `affDet`; Dickson's lemma then gives the translation vector.
+* In `exists_negIndex_lt`, if the two vectors have the same signs the new pair is `(v, u - v)`, see
+  item 16 of NOTEBOOK.md.
 * The two finite lists of combinations in `exists_two_extension` are linear arithmetic on twelve
   integers, proved by `omega`.
 -/
@@ -27,13 +26,6 @@ open Set
 public section
 
 namespace IdempotentHardy
-
-/-- In a set closed under `1`-extensions, `a + b - c` is in the set if it is in the cone. -/
-private theorem add_sub_mem_of_nExt_one_eq {ι : Type*} {Γ : Set (ι →₀ ℤ)} (hΓ : nExt 1 Γ = Γ)
-    {a b c : ι →₀ ℤ} (ha : a ∈ Γ) (hb : b ∈ Γ) (hc : c ∈ Γ) (h : a + b - c ∈ cone ι) :
-    a + b - c ∈ Γ := by
-  rw [← hΓ, nExt_one_eq]
-  exact ⟨h, a, ha, b, hb, c, hc, rfl⟩
 
 /-- The two cases of the step of Lemma 3.10 in which both vectors have entries of both signs. -/
 private theorem exists_negIndex_lt_aux {Γ : Set (Fin 2 →₀ ℤ)} (hΓ : nExt 1 Γ = Γ)
@@ -62,7 +54,7 @@ private theorem exists_negIndex_lt_aux {Γ : Set (Fin 2 →₀ ℤ)} (hΓ : nExt
   · have hmem : α + (u - v) ∈ Γ := by
       have e : α + (u - v) = (α + u) + α - (α + v) := by abel
       rw [e]
-      refine add_sub_mem_of_nExt_one_eq hΓ hu hα hv (e ▸ hforall _ ?_ ?_) <;>
+      refine add_sub_mem_of_nExt_eq le_rfl hΓ hu hα hv (e ▸ hforall _ ?_ ?_) <;>
         simp only [Finsupp.add_apply, Finsupp.sub_apply] <;> omega
     by_cases hd : u j < v j
     · refine Or.inr ⟨v, u - v, hv, hmem, ?_, ?_⟩
@@ -79,7 +71,7 @@ private theorem exists_negIndex_lt_aux {Γ : Set (Fin 2 →₀ ℤ)} (hΓ : nExt
   · have hmem : α + (u + v) ∈ Γ := by
       have e : α + (u + v) = (α + u) + (α + v) - α := by abel
       rw [e]
-      refine add_sub_mem_of_nExt_one_eq hΓ hu hv hα (e ▸ hforall _ ?_ ?_) <;>
+      refine add_sub_mem_of_nExt_eq le_rfl hΓ hu hv hα (e ▸ hforall _ ?_ ?_) <;>
         simp only [Finsupp.add_apply] <;> omega
     refine Or.inr ⟨u, u + v, hu, hmem, ?_, ?_⟩
     · simp only [Finsupp.add_apply]
@@ -106,7 +98,7 @@ theorem exists_negIndex_lt {Γ : Set (Fin 2 →₀ ℤ)} (hΓ : nExt 1 Γ = Γ) 
         rw [Finsupp.neg_apply]; exact neg_nonneg.2 (hneg i)
       have e : α + -z = α + α - (α + z) := by abel
       refine ⟨-z, neg_ne_zero.2 h0, hc, e ▸ ?_⟩
-      refine add_sub_mem_of_nExt_one_eq hΓ hα hα hz (e ▸ fun i ↦ ?_)
+      refine add_sub_mem_of_nExt_eq le_rfl hΓ hα hα hz (e ▸ fun i ↦ ?_)
       exact add_nonneg (hcone hα i) (hc i)
   have hu0 : u ≠ 0 := by rintro rfl; simp at h
   have hv0 : v ≠ 0 := by rintro rfl; simp at h
@@ -202,7 +194,7 @@ private theorem exists_forall_pos_sub {d : ℕ} {Γ : Set (Fin d →₀ ℤ)} (h
   refine ⟨α + (y + m • w - x), ?_, fun i ↦ by rw [add_sub_cancel_left]; exact hpos i⟩
   have e : α + (y + m • w - x) = α + (y + m • w) - x := by abel
   rw [e]
-  refine add_sub_mem_of_nExt_one_eq hΓ hα (hmem m) hx (e ▸ fun i ↦ ?_)
+  refine add_sub_mem_of_nExt_eq le_rfl hΓ hα (hmem m) hx (e ▸ fun i ↦ ?_)
   exact add_nonneg (hcone hα i) (hpos i).le
 
 /-- A set closed under `1`-extensions that contains three points in general position, `α` among
@@ -224,7 +216,7 @@ theorem lemma_3_10 {a : Fin 3 → Fin 2 →₀ ℤ} (ha : ∀ j, a j ∈ cone (F
     ∃ β ∈ nCompletion 1 (range a), ∀ i, 0 < (β - a j) i := by
   have hT : range a ⊆ cone (Fin 2) := range_subset_iff.2 ha
   set Γ := nCompletion 1 (range a)
-  have hΓ : nExt 1 Γ = Γ := nExt_nCompletion hT
+  have hΓ : nExt 1 Γ = Γ := nExt_nCompletion
   have haΓ : ∀ k, a k ∈ Γ := fun k ↦ subset_nCompletion hT (mem_range_self k)
   have hdet := (affineIndependent_iff_affDet_ne_zero fun k ↦ ⇑(a k)).1 h
   obtain ⟨w, hw0, hw, hαw⟩ : ∃ w, w ≠ 0 ∧ w ∈ cone (Fin 2) ∧ a j + w ∈ Γ := by
@@ -239,7 +231,7 @@ theorem lemma_3_10 {a : Fin 3 → Fin 2 →₀ ℤ} (ha : ∀ j, a j ∈ cone (F
   have hstep : ∀ z ∈ Γ, z + w ∈ Γ := fun z hz ↦ by
     have e : z + w = z + (a j + w) - a j := by abel
     rw [e]
-    refine add_sub_mem_of_nExt_one_eq hΓ hz hαw (haΓ j) (e ▸ fun i ↦ ?_)
+    refine add_sub_mem_of_nExt_eq le_rfl hΓ hz hαw (haΓ j) (e ▸ fun i ↦ ?_)
     exact add_nonneg (nCompletion_subset hz |>.2 i) (hw i)
   obtain ⟨x, hx, y, hy, hxy⟩ : ∃ x ∈ Γ, ∃ y ∈ Γ, ∀ i, w i = 0 → x i < y i := by
     by_cases h0 : ∃ i, w i = 0
@@ -294,7 +286,7 @@ private theorem nCompletion_eq_of_exists_pos {d n : ℕ} (hd : d ≠ 0) (hn : 1 
   obtain ⟨β, hβ, hpos⟩ := H a (fun j ↦ hT (haT j)) hind 0
   have hsub : nCompletion n (range a) ⊆ nCompletion n T :=
     nCompletion_subset_of_nExt_eq
-      (range_subset_iff.2 fun j ↦ subset_nCompletion hT (haT j)) (nExt_nCompletion hT)
+      (range_subset_iff.2 fun j ↦ subset_nCompletion hT (haT j)) (nExt_nCompletion)
   exact (lemma_3_3 hn hT (subset_nCompletion hT (haT 0)) (hsub hβ) hpos).1
 
 /-- The `1`-completion of a two-dimensional subset of `ℕ₀²` is `Λ(T) ∩ ℕ₀²`. -/
@@ -452,6 +444,40 @@ private theorem two_extension_of_sum_lt (x : Fin 4 → Fin 3 → ℤ) (hx : ∀ 
   have := hi (e 0)
   obtain rfl | rfl | rfl := hijk l <;> omega
 
+/-- `exists_two_extension` for three different maximal points `a`, `b`, `c` of the three
+coordinates. -/
+private theorem two_extension_of_distinct_maxima (x : Fin 4 → Fin 3 → ℤ) (hx : ∀ j i, 0 ≤ x j i)
+    (e : Equiv.Perm (Fin 4)) (ha : ∀ m, x m 0 ≤ x (e 0) 0) (hb : ∀ m, x m 1 ≤ x (e 1) 1)
+    (hc : ∀ m, x m 2 ≤ x (e 2) 2) :
+    ∃ c : Fin 4 → ℤ, ∑ j, c j = 1 ∧ ∑ j, (c j).toNat ≤ 3 ∧ (∃ j, 2 ≤ |c j|) ∧
+      ∀ i, 0 ≤ ∑ j, c j * x j i := by
+  by_cases hgood : ∀ l, 0 ≤ x (e 0) l + x (e 1) l + x (e 2) l - 2 * x (e 3) l
+  · refine two_extension_of_perm e 1 1 1 (-2) (by decide) (by decide) (by decide) fun l ↦ ?_
+    have := hgood l
+    omega
+  obtain ⟨l, hl⟩ := not_forall.1 hgood
+  obtain rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 := by omega
+  · exact two_extension_of_sum_lt x hx e (i := 0) (j := 1) (k := 2) (by decide) ha hb hc
+      (by omega)
+  · set e' : Equiv.Perm (Fin 4) := (Equiv.swap 0 1).trans e
+    have h0 : e' 0 = e 1 := congrArg e (by decide)
+    have h1 : e' 1 = e 0 := congrArg e (by decide)
+    have h2 : e' 2 = e 2 := congrArg e (by decide)
+    have h3 : e' 3 = e 3 := congrArg e (by decide)
+    refine two_extension_of_sum_lt x hx e' (i := 1) (j := 0) (k := 2) (by decide) (by rwa [h0])
+      (by rwa [h1]) (by rwa [h2]) ?_
+    rw [h0, h1, h2, h3]
+    omega
+  · set e' : Equiv.Perm (Fin 4) := (Equiv.swap 0 2).trans e
+    have h0 : e' 0 = e 2 := congrArg e (by decide)
+    have h1 : e' 1 = e 1 := congrArg e (by decide)
+    have h2 : e' 2 = e 0 := congrArg e (by decide)
+    have h3 : e' 3 = e 3 := congrArg e (by decide)
+    refine two_extension_of_sum_lt x hx e' (i := 2) (j := 1) (k := 0) (by decide) (by rwa [h0])
+      (by rwa [h1]) (by rwa [h2]) ?_
+    rw [h0, h1, h2, h3]
+    omega
+
 /-- The key step of Lemma 3.11: for four points of `ℕ₀³` there is a `2`-extension
 `∑ c_j x_j ∈ ℕ₀³`, with `∑ c_j = 1` and `∑ c_j^+ ≤ 3`, in which some coefficient has absolute value
 at least two. -/
@@ -489,76 +515,7 @@ theorem exists_two_extension (x : Fin 4 → Fin 3 → ℤ) (hx : ∀ j i, 0 ≤ 
         ∃ e : Equiv.Perm (Fin 4), e 0 = a ∧ e 1 = b ∧ e 2 = c := by
       decide
     exact key a b c hab hac hbc
-  by_cases hgood : ∀ l, 0 ≤ x (e 0) l + x (e 1) l + x (e 2) l - 2 * x (e 3) l
-  · refine two_extension_of_perm e 1 1 1 (-2) (by decide) (by decide) (by decide) fun l ↦ ?_
-    have := hgood l
-    omega
-  obtain ⟨l, hl⟩ := not_forall.1 hgood
-  obtain rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 := by omega
-  · exact two_extension_of_sum_lt x hx e (i := 0) (j := 1) (k := 2) (by decide) ha hb hc
-      (by omega)
-  · set e' : Equiv.Perm (Fin 4) := (Equiv.swap 0 1).trans e
-    have h0 : e' 0 = e 1 := congrArg e (by decide)
-    have h1 : e' 1 = e 0 := congrArg e (by decide)
-    have h2 : e' 2 = e 2 := congrArg e (by decide)
-    have h3 : e' 3 = e 3 := congrArg e (by decide)
-    refine two_extension_of_sum_lt x hx e' (i := 1) (j := 0) (k := 2) (by decide) (by rwa [h0])
-      (by rwa [h1]) (by rwa [h2]) ?_
-    rw [h0, h1, h2, h3]
-    omega
-  · set e' : Equiv.Perm (Fin 4) := (Equiv.swap 0 2).trans e
-    have h0 : e' 0 = e 2 := congrArg e (by decide)
-    have h1 : e' 1 = e 1 := congrArg e (by decide)
-    have h2 : e' 2 = e 0 := congrArg e (by decide)
-    have h3 : e' 3 = e 3 := congrArg e (by decide)
-    refine two_extension_of_sum_lt x hx e' (i := 2) (j := 1) (k := 0) (by decide) (by rwa [h0])
-      (by rwa [h1]) (by rwa [h2]) ?_
-    rw [h0, h1, h2, h3]
-    omega
-
-/-- In a set closed under `2`-extensions, a combination `∑ c_j x_j` of its points with
-`∑ c_j = 1` and `∑ c_j^+ ≤ 3` is in the set if it is in the cone. -/
-private theorem sum_smul_mem_of_nExt_two_eq {ι : Type*} {Γ : Set (ι →₀ ℤ)} (hΓ : nExt 2 Γ = Γ)
-    {x : Fin 4 → ι →₀ ℤ} (hx : ∀ j, x j ∈ Γ) {c : Fin 4 → ℤ} (h1 : ∑ j, c j = 1)
-    (h3 : ∑ j, (c j).toNat ≤ 3) (h : ∑ j, c j • x j ∈ cone ι) : ∑ j, c j • x j ∈ Γ := by
-  set P : ℕ := ∑ j, (c j).toNat with hP
-  set N : ℕ := ∑ j, (-c j).toNat with hN
-  have hPN : P = N + 1 := by
-    have : (P : ℤ) = N + 1 := by
-      rw [← h1, hP, hN, Nat.cast_sum, Nat.cast_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun j _ ↦ by omega
-    omega
-  set L : Multiset (ι →₀ ℤ) :=
-    (∑ j, Multiset.replicate (c j).toNat (x j)) + Multiset.replicate (3 - P) (x 0) with hL
-  set M : Multiset (ι →₀ ℤ) :=
-    (∑ j, Multiset.replicate (-c j).toNat (x j)) + Multiset.replicate (3 - P) (x 0) with hM
-  have hLΓ : ∀ z ∈ L, z ∈ Γ := fun z hz ↦ by
-    simp only [hL, Multiset.mem_add, Multiset.mem_sum, Multiset.mem_replicate] at hz
-    obtain ⟨j, -, -, rfl⟩ | ⟨-, rfl⟩ := hz
-    exacts [hx j, hx 0]
-  have hMΓ : ∀ z ∈ M, z ∈ Γ := fun z hz ↦ by
-    simp only [hM, Multiset.mem_add, Multiset.mem_sum, Multiset.mem_replicate] at hz
-    obtain ⟨j, -, -, rfl⟩ | ⟨-, rfl⟩ := hz
-    exacts [hx j, hx 0]
-  have hLc : L.card = 3 := by
-    simp only [hL, Multiset.card_add, Multiset.card_sum, Multiset.card_replicate, ← hP]
-    omega
-  have hMc : M.card = 2 := by
-    simp only [hM, Multiset.card_add, Multiset.card_sum, Multiset.card_replicate, ← hN]
-    omega
-  have hsum : L.sum - M.sum = ∑ j, c j • x j := by
-    simp only [hL, hM, Multiset.sum_add, Multiset.sum_sum, Multiset.sum_replicate]
-    rw [add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [← natCast_zsmul, ← natCast_zsmul, ← sub_smul, Int.toNat_sub_toNat_neg]
-  obtain ⟨p, q, r, hpqr⟩ := Multiset.card_eq_three.1 hLc
-  obtain ⟨s, t, hst⟩ := Multiset.card_eq_two.1 hMc
-  rw [← hΓ, mem_nExt_iff]
-  refine ⟨h, ![p, q, r], ![s, t], fun i ↦ hLΓ _ ?_, fun i ↦ hMΓ _ ?_, ?_⟩
-  · rw [hpqr]; fin_cases i <;> simp
-  · rw [hst]; fin_cases i <;> simp
-  · rw [← hsum, hpqr, hst]
-    simp [Fin.sum_univ_three, add_assoc]
+  exact two_extension_of_distinct_maxima x hx e ha hb hc
 
 /-- A set closed under `2`-extensions that contains `d + 1 = 4` affinely independent points of
 `ℕ₀³` is infinite: the determinant of four of its points is unbounded. -/
@@ -575,7 +532,7 @@ private theorem infinite_of_nExt_two_eq {Γ : Set (Fin 3 →₀ ℤ)} (hΓ : nEx
         exists_two_extension (fun j ↦ ⇑(x j)) fun j ↦ hcone (hx j)
       set y := ∑ j, c j • x j with hy
       have hyΓ : y ∈ Γ := by
-        refine sum_smul_mem_of_nExt_two_eq hΓ hx h1 h3 fun i ↦ ?_
+        refine hΓ.subset (sum_zsmul_mem_nExt hx h1 h3 fun i ↦ ?_)
         simpa [Finsupp.finsetSum_apply] using hpos i
       refine ⟨Function.update x k y, fun j ↦ ?_, ?_⟩
       · obtain rfl | hj := eq_or_ne j k
@@ -644,7 +601,7 @@ private theorem nExt_one_image_eq {Γ : Set (Fin 3 →₀ ℤ)} (hΓ : nExt 1 Γ
   have hπw : π w = 0 := Finsupp.ext fun t ↦ by rw [hπ, h0, Finsupp.zero_apply]
   refine ⟨a + m • w + b - c, ?_, by rw [map_sub, map_add, map_add, map_nsmul, hπw,
     smul_zero, add_zero]⟩
-  refine add_sub_mem_of_nExt_one_eq hΓ (hmem m) hb hc fun i ↦ ?_
+  refine add_sub_mem_of_nExt_eq le_rfl hΓ (hmem m) hb hc fun i ↦ ?_
   simp only [Finsupp.sub_apply, Finsupp.add_apply, Finsupp.smul_apply, nsmul_eq_mul]
   have hwi := hw i
   have hai := hcone ha i
@@ -701,10 +658,9 @@ theorem lemma_3_11 {a : Fin 4 → Fin 3 →₀ ℤ} (ha : ∀ j, a j ∈ cone (F
     ∃ β ∈ nCompletion 2 (range a), ∀ i, 0 < (β - a j) i := by
   have hT : range a ⊆ cone (Fin 3) := range_subset_iff.2 ha
   set Γ := nCompletion 2 (range a)
-  have hΓ : nExt 2 Γ = Γ := nExt_nCompletion hT
+  have hΓ : nExt 2 Γ = Γ := nExt_nCompletion
   have hcone : Γ ⊆ cone (Fin 3) := fun z hz ↦ (nCompletion_subset hz).2
-  have hΓ1 : nExt 1 Γ = Γ :=
-    Subset.antisymm ((nExt_mono one_le_two Subset.rfl).trans hΓ.subset) (subset_nExt hcone)
+  have hΓ1 : nExt 1 Γ = Γ := nExt_eq_self_of_le one_le_two hΓ
   have haΓ : ∀ k, a k ∈ Γ := fun k ↦ subset_nCompletion hT (mem_range_self k)
   have hdet := (affineIndependent_iff_affDet_ne_zero fun k ↦ ⇑(a k)).1 h
   obtain ⟨u, hu, v, hv, huv, hw⟩ :=
@@ -714,7 +670,7 @@ theorem lemma_3_11 {a : Fin 4 → Fin 3 →₀ ℤ} (ha : ∀ j, a j ∈ cone (F
   have hstep : ∀ z ∈ Γ, z + w ∈ Γ := fun z hz ↦ by
     have e : z + w = z + v - u := by rw [hwdef]; abel
     rw [e]
-    refine add_sub_mem_of_nExt_one_eq hΓ1 hz hv hu (e ▸ fun i ↦ ?_)
+    refine add_sub_mem_of_nExt_eq le_rfl hΓ1 hz hv hu (e ▸ fun i ↦ ?_)
     exact add_nonneg (hcone hz i) (hw i)
   obtain ⟨l, hl⟩ : ∃ l, w l ≠ 0 := by
     by_contra! hc

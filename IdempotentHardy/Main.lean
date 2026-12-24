@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import IdempotentHardy.LpSets
 public import IdempotentHardy.Top
 public import IdempotentHardy.NotEven
 public import IdempotentHardy.EvenExponent
@@ -67,8 +66,8 @@ private theorem restriction_of_ne_even (hp : 1 ≤ p) (hk : 1 ≤ k) (h : ∀ n 
 private theorem nCompletion_eq_self {n m : ℕ} (hm : m ≤ n) {Γ : Set (ι →₀ ℤ)} (hΓ : Γ ⊆ cone ι)
     (h : IsContractiveHp (2 * (n + 1)) Γ) : nCompletion m Γ = Γ := by
   have h1 := (theorem_1_3 n hΓ).1 h
-  have h2 : nExt m Γ = Γ := ((nExt_mono hm subset_rfl).trans h1.le).antisymm (subset_nExt hΓ)
-  exact (nCompletion_subset_of_nExt_eq subset_rfl h2).antisymm (subset_nCompletion hΓ)
+  exact (nCompletion_subset_of_nExt_eq subset_rfl (nExt_eq_self_of_le hm h1)).antisymm
+    (subset_nCompletion hΓ)
 
 /-- The positive part of Theorem 1.2: if the `m`-completion of every `k`-dimensional set is the
 restriction of the coset that it generates, the restriction property holds for all `p` except

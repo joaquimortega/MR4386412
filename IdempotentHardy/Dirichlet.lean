@@ -30,6 +30,7 @@ private theorem primeIndex_apply (n : ℕ+) (i : ℕ) :
     primeIndex n i = ((n : ℕ).factorization (Nat.nth Nat.Prime i) : ℤ) :=
   rfl
 
+/-- Placing the entry `i` of `α(n)` at the `i`-th prime gives the factorization of `n`. -/
 private theorem mapDomain_primeIndex (n : ℕ+) :
     (primeIndex n).mapDomain (Nat.nth Nat.Prime) =
       (n : ℕ).factorization.mapRange (↑) Nat.cast_zero := by
@@ -75,9 +76,11 @@ private def flow (t : ℝ) : ℕ → Circle :=
 /-- The frequency `∑ α_j log p_j` of the monomial `z^α` along the flow. -/
 private def logFreq (α : ℕ →₀ ℤ) : ℝ := α.sum fun i k ↦ k * Real.log (Nat.nth Nat.Prime i)
 
+/-- The flow is continuous. -/
 private theorem continuous_flow : Continuous flow :=
   continuous_pi fun _ ↦ Circle.exp.continuous.comp (continuous_id.mul continuous_const).neg
 
+/-- Along the flow the monomial `z^α` is the exponential of frequency `logFreq α`. -/
 private theorem mono_flow (α : ℕ →₀ ℤ) (t : ℝ) :
     mono α (flow t) = Complex.exp (-(logFreq α * Complex.I) * t) := by
   rw [mono, logFreq, Finsupp.sum, Finsupp.prod]
@@ -89,6 +92,7 @@ private theorem mono_flow (α : ℕ →₀ ℤ) (t : ℝ) :
   push_cast
   ring
 
+/-- The frequency of the monomial `z^{α(n)}` is `log n`. -/
 private theorem logFreq_primeIndex (n : ℕ+) : logFreq (primeIndex n) = Real.log (n : ℕ) := by
   have h : logFreq (primeIndex n) =
       ((primeIndex n).mapDomain (Nat.nth Nat.Prime)).sum fun q k ↦ (k : ℝ) * Real.log q :=
@@ -123,6 +127,7 @@ private theorem logFreq_ne_zero {α : ℕ →₀ ℤ} (hα : α ≠ 0) : logFreq
   rw [PNat.coe_inj] at hnm
   exact hα (by rw [hsub, hnm, sub_self])
 
+/-- The Bohr lift of `∑ a_n n^{-s}` is `∑ a_n z^{α(n)}`. -/
 private theorem trigPoly_bohrLift (a : ℕ+ →₀ ℂ) (z : ℕ → Circle) :
     trigPoly (bohrLift a) z = a.sum fun n c ↦ c * mono (primeIndex n) z := by
   rw [trigPoly, bohrLift, Finsupp.sum_mapDomain_index]
@@ -146,6 +151,7 @@ private theorem trigPoly_bohrLift_flow (a : ℕ+ →₀ ℂ) (t : ℝ) :
 private def timeAvg (F : (ℕ → Circle) → ℂ) (T : ℝ) : ℂ :=
   (2 * T)⁻¹ • ∫ t in (-T)..T, F (flow t)
 
+/-- The time averages of a monomial along the flow converge to its integral. -/
 private theorem tendsto_timeAvg_mono (α : ℕ →₀ ℤ) :
     Tendsto (timeAvg (mono α)) atTop (𝓝 (∫ z, mono α z ∂haarT ℕ)) := by
   classical
@@ -173,10 +179,12 @@ private theorem tendsto_timeAvg_mono (α : ℕ →₀ ℤ) :
   refine squeeze_zero_norm' hbound ?_
   simpa using tendsto_inv_atTop_zero.const_mul ‖c‖⁻¹
 
+/-- A continuous function is integrable along the flow on every bounded interval of times. -/
 private theorem intervalIntegrable_flow {F : (ℕ → Circle) → ℂ} (hF : Continuous F) (T : ℝ) :
     IntervalIntegrable (fun t ↦ F (flow t)) volume (-T) T :=
   (hF.comp continuous_flow).intervalIntegrable _ _
 
+/-- The time averages of a polynomial along the flow converge to its integral. -/
 private theorem tendsto_timeAvg_trigPoly (c : (ℕ →₀ ℤ) →₀ ℂ) :
     Tendsto (timeAvg (trigPoly c)) atTop (𝓝 (∫ z, trigPoly c z ∂haarT ℕ)) := by
   have hint : ∫ z, trigPoly c z ∂haarT ℕ = ∑ α ∈ c.support, c α * ∫ z, mono α z ∂haarT ℕ := by
@@ -330,9 +338,7 @@ theorem tendsto_besicovitchMean {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p ≠ ∞
   have hPc : Continuous P := continuous_trigPoly _
   have hcont : Continuous fun z ↦ ((‖P z‖ ^ p.toReal : ℝ) : ℂ) :=
     Complex.continuous_ofReal.comp (hPc.norm.rpow_const fun _ ↦ .inr hq.le)
-  have hmem : MemLp P p (haarT ℕ) := by
-    obtain ⟨M, hM⟩ := (isCompact_range hPc).isBounded.exists_norm_le
-    exact MemLp.of_bound hPc.aestronglyMeasurable M (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)
+  have hmem : MemLp P p (haarT ℕ) := hPc.memLp_of_hasCompactSupport (.of_compactSpace _)
   have hlim : (eLpNorm P p (haarT ℕ)).toReal ^ p.toReal = ∫ z, ‖P z‖ ^ p.toReal ∂haarT ℕ := by
     have h0 : 0 ≤ ∫ z, ‖P z‖ ^ p.toReal ∂haarT ℕ := integral_nonneg fun _ ↦ by positivity
     rw [hmem.eLpNorm_eq_integral_rpow_norm hp0 hpt, ENNReal.toReal_ofReal (by positivity),
@@ -356,9 +362,8 @@ theorem dirichletNorm_eq {p : ℝ≥0∞} (hp : 1 ≤ p) (a : ℕ+ →₀ ℂ) :
   subst hpt
   set P := trigPoly (bohrLift a)
   have hPc : Continuous P := continuous_trigPoly _
-  obtain ⟨M, hM⟩ := (isCompact_range hPc).isBounded.exists_norm_le
   have hfin : eLpNorm P ∞ (haarT ℕ) ≠ ∞ :=
-    (MemLp.of_bound hPc.aestronglyMeasurable M (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)).eLpNorm_ne_top
+    (hPc.memLp_of_hasCompactSupport (.of_compactSpace _)).eLpNorm_ne_top
   have : Nonempty {s : ℂ // 0 < s.re} := ⟨⟨1, by simp⟩⟩
   have hle : ∀ s : {s : ℂ // 0 < s.re}, ‖dirichletPoly a s‖ ≤ (eLpNorm P ∞ (haarT ℕ)).toReal := by
     refine fun s ↦ norm_dirichletPoly_le a s.property.le fun z ↦ ?_
@@ -437,10 +442,8 @@ theorem corollary_4_2 {n : ℕ} (hn : 1 ≤ n) : ∃ T : (ℕ+ →₀ ℂ) →�
     | single m c =>
       simp only [hTdef, bohrLift, multiplierPNat, multiplier, Finsupp.mapDomain_single,
         Finsupp.lsum_single, LinearMap.smul_apply, Finsupp.lsingle_apply, Finsupp.smul_single]
-  have hmem : ∀ (p : ℝ≥0∞) (c : (ℕ →₀ ℤ) →₀ ℂ), MemLp (trigPoly c) p (haarT ℕ) := fun p c ↦ by
-    obtain ⟨M, hM⟩ := (isCompact_range (continuous_trigPoly c)).isBounded.exists_norm_le
-    exact MemLp.of_bound (continuous_trigPoly _).aestronglyMeasurable M
-      (.of_forall fun z ↦ hM _ ⟨z, rfl⟩)
+  have hmem : ∀ (p : ℝ≥0∞) (c : (ℕ →₀ ℤ) →₀ ℂ), MemLp (trigPoly c) p (haarT ℕ) := fun _ c ↦
+    (continuous_trigPoly c).memLp_of_hasCompactSupport (.of_compactSpace _)
   refine ⟨T, fun p hp ↦ ⟨?_, fun hk ↦ ⟨Real.pi ^ 2 / 6, fun a ↦ ?_⟩⟩⟩
   · rintro ⟨C, hC⟩
     by_contra h
