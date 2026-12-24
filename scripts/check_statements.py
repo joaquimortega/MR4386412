@@ -58,9 +58,7 @@ def files_at_ref():
 # implementation (each recorded in NOTEBOOK.md, implementation log).
 APPROVED: dict[str, str] = {
     # quality pass: hypotheses that the proofs do not need
-    "exists_union_lowerDensity_pos": "hypothesis on intervals with at most two points removed (it follows from hD)",
-    "InterpWith.ultraLimit": "hypotheses hδ and hs (uniform separation) removed",
-    "IsInterpolating.of_mem_weakLimits": "hypothesis hΛ (separation) removed",
+    "nExt_nCompletion": "hypothesis T ⊆ cone ι removed (the sets E_n^k(T), k ≥ 1, are in the cone)",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for
