@@ -242,26 +242,31 @@ namespace IdempotentHardy
 
 variable {ι : Type*} [Countable ι] {p : ℝ≥0∞}
 
+/-- The Fourier coefficients of a sum of two functions of `L^p`, `p ≥ 1`. -/
+theorem coeff_Lp_add [Fact (1 ≤ p)] (f g : Lp ℂ p (haarT ι)) (α : ι →₀ ℤ) :
+    coeff (f + g : Lp ℂ p (haarT ι)) α = coeff f α + coeff g α := by
+  have hi (f : Lp ℂ p (haarT ι)) : Integrable (fun z ↦ f z * conj (mono α z)) (haarT ι) :=
+    ((Lp.memLp f).integrable Fact.out).mul_bdd (c := 1)
+      (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
+      (.of_forall fun z ↦ by simp [norm_mono])
+  rw [coeff_congr (Lp.coeFn_add f g)]
+  simp only [coeff, Pi.add_apply, add_mul]
+  exact integral_add (hi f) (hi g)
+
+/-- The Fourier coefficients of a multiple of a function of `L^p`. -/
+theorem coeff_Lp_smul (c : ℂ) (f : Lp ℂ p (haarT ι)) (α : ι →₀ ℤ) :
+    coeff (c • f : Lp ℂ p (haarT ι)) α = c * coeff f α := by
+  rw [coeff_congr (Lp.coeFn_smul c f)]
+  simp only [coeff, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+
 /-- `H^p(𝕋^d)` as a subspace of `L^p(𝕋^d)`. -/
 @[expose] def hardySubmodule (ι : Type*) [Countable ι] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     Submodule ℂ (Lp ℂ p (haarT ι)) where
   carrier := {f | ∀ α ∉ cone ι, coeff f α = 0}
-  add_mem' {f g} hf hg α hα := by
-    have hi (f : Lp ℂ p (haarT ι)) : Integrable (fun z ↦ f z * conj (mono α z)) (haarT ι) :=
-      ((Lp.memLp f).integrable Fact.out).mul_bdd (c := 1)
-        (Complex.continuous_conj.comp (continuous_mono α)).aestronglyMeasurable
-        (.of_forall fun z ↦ by simp [norm_mono])
-    rw [coeff_congr (Lp.coeFn_add f g)]
-    simp only [coeff, Pi.add_apply, add_mul]
-    rw [integral_add (hi f) (hi g)]
-    exact (congrArg₂ _ (hf α hα) (hg α hα)).trans (add_zero 0)
+  add_mem' hf hg α hα := by rw [coeff_Lp_add, hf α hα, hg α hα, add_zero]
   zero_mem' α _ := by
-    rw [coeff_congr (Lp.coeFn_zero ℂ p (haarT ι))]
-    simp [coeff]
-  smul_mem' c f hf α hα := by
-    rw [coeff_congr (Lp.coeFn_smul c f)]
-    simp only [coeff, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
-    exact (congrArg _ (hf α hα)).trans (mul_zero c)
+    rw [← zero_smul ℂ (0 : Lp ℂ p (haarT ι)), coeff_Lp_smul, zero_mul]
+  smul_mem' c f hf α hα := by rw [coeff_Lp_smul, hf α hα, mul_zero]
 
 /-- The average `∫ f(ζ z) dν(ζ)` of the translates of `f`. -/
 @[expose] def average (ν : Measure (ι → Circle)) (f : (ι → Circle) → ℂ) (z : ι → Circle) : ℂ :=
